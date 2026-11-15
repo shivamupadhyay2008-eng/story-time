@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>End of Book One</title>
+    <title>End of Book One - The Midnight Vow</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,900;1,400&family=Montserrat:wght@300;400;700&display=swap');
 
@@ -12,28 +12,28 @@
             color: #ffffff;
             font-family: 'Montserrat', sans-serif;
             margin: 0;
-            padding: 0;
+            padding: 40px 20px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
             min-height: 100vh;
         }
 
         .back-cover-container {
-            width: 90%;
-            max-width: 600px;
+            width: 100%;
+            max-width: 650px;
             background-color: #0b0b0d;
             border: 1px solid #27272a;
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 0 40px rgba(0, 255, 204, 0.15), 0 20px 50px rgba(0,0,0,0.8);
             position: relative;
+            margin-bottom: 40px;
         }
 
         .back-image {
             width: 100%;
             height: 250px;
-            /* A shattered/dark visual aesthetic for the betrayal */
             background-image: url('https://images.unsplash.com/photo-1509114397022-ed747cca3f65?q=80&w=1470&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
@@ -56,7 +56,7 @@
         }
 
         .status-header {
-            color: #00ffcc; /* Shifting to cyan for the next phase */
+            color: #00ffcc;
             text-transform: uppercase;
             letter-spacing: 5px;
             font-size: 0.85rem;
@@ -78,7 +78,7 @@
             line-height: 1.8;
             color: #c4c4cc;
             text-align: justify;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
         }
 
         .highlight {
@@ -92,30 +92,196 @@
             font-size: 1.2rem;
             color: #ff0055;
             margin-bottom: 40px;
+            text-align: center;
         }
 
-        .return-btn {
+        /* --- INTERACTIVE SECTION --- */
+        .interactive-zone {
+            width: 100%;
+            max-width: 650px;
+            background-color: #08080a;
+            border: 1px solid #1f1f24;
+            border-radius: 8px;
+            padding: 40px;
+            box-sizing: border-box;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .vote-section {
+            text-align: center;
+            padding-bottom: 40px;
+            border-bottom: 1px solid #1f1f24;
+            margin-bottom: 40px;
+        }
+
+        .vote-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .vote-subtitle {
+            font-size: 0.9rem;
+            color: #a0a0aa;
+            margin-bottom: 25px;
+        }
+
+        .vote-btn {
             display: inline-block;
-            padding: 12px 30px;
+            padding: 15px 40px;
+            background-color: #ff0055;
+            color: #050505;
+            border: none;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(255, 0, 85, 0.8); }
+            100% { box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); }
+        }
+
+        .vote-btn:hover {
+            transform: scale(1.05);
+            background-color: #ff1a66;
+        }
+
+        .vote-btn.voted {
+            background-color: #00ffcc;
+            color: #050505;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
+            animation: none;
+            cursor: default;
+        }
+
+        .vote-btn.voted:hover {
+            transform: none;
+        }
+
+        .vote-count {
+            display: block;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #00ffcc;
+            letter-spacing: 1px;
+        }
+
+        /* --- COMMENTS SECTION --- */
+        .comments-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            border-left: 3px solid #ff0055;
+            padding-left: 10px;
+        }
+
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .comment-input, .comment-textarea {
+            background-color: #0b0b0d;
+            border: 1px solid #27272a;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            padding: 12px 15px;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .comment-input:focus, .comment-textarea:focus {
+            border-color: #ff0055;
+        }
+
+        .comment-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .submit-comment {
+            align-self: flex-end;
+            padding: 10px 25px;
             background-color: transparent;
             color: #a0a0aa;
             border: 1px solid #444;
-            border-radius: 30px;
-            text-decoration: none;
-            font-size: 0.85rem;
-            letter-spacing: 2px;
+            border-radius: 20px;
+            cursor: pointer;
             text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            font-size: 0.8rem;
             transition: all 0.3s ease;
         }
 
-        .return-btn:hover {
-            border-color: #00ffcc;
-            color: #00ffcc;
+        .submit-comment:hover {
+            border-color: #ff0055;
+            color: #ff0055;
         }
+
+        .comment-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .comment {
+            background-color: #0b0b0d;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 2px solid #27272a;
+        }
+
+        .comment.new-comment {
+            border-left-color: #00ffcc;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .comment-author {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .comment-date {
+            font-size: 0.75rem;
+            color: #666;
+            font-weight: 400;
+        }
+
+        .comment-text {
+            font-size: 0.95rem;
+            color: #a0a0aa;
+            line-height: 1.5;
+            margin: 0;
+        }
+
     </style>
 </head>
 <body>
 
+    <!-- STORY CONCLUSION CARD -->
     <div class="back-cover-container">
         <div class="back-image"></div>
         <div class="back-content">
@@ -131,10 +297,117 @@
             </p>
 
             <div class="author-signoff">Thank you for reading.<br>— Shivam</div>
-            
-            <a href="index.html" class="return-btn">Return to Cover</a>
         </div>
     </div>
+
+    <!-- INTERACTIVE ZONE -->
+    <div class="interactive-zone">
+        
+        <!-- VOTE SECTION -->
+        <div class="vote-section">
+            <h3 class="vote-title">Do you want Book Two?</h3>
+            <p class="vote-subtitle">The Crescent Council is watching. Cast your vote to authorize the next phase.</p>
+            <button id="vote-btn" class="vote-btn" onclick="registerVote()">AUTHORIZE BOOK TWO</button>
+            <span id="vote-count" class="vote-count">1,842 Authorizations Granted</span>
+        </div>
+
+        <!-- COMMENT SECTION -->
+        <h3 class="comments-header">Reader Transmissions</h3>
+        
+        <div class="comment-form">
+            <input type="text" id="reader-name" class="comment-input" placeholder="Enter your codename..." autocomplete="off">
+            <textarea id="reader-msg" class="comment-textarea" placeholder="Leave your transmission here..."></textarea>
+            <button class="submit-comment" onclick="submitComment()">Transmit Message</button>
+        </div>
+
+        <div id="comment-feed" class="comment-feed">
+            <!-- Pre-loaded Teaser Comments -->
+            <div class="comment">
+                <div class="comment-author">Nightshade_99 <span class="comment-date">2 hours ago</span></div>
+                <p class="comment-text">That ending actually destroyed me. I cannot believe Lily was playing him the entire time. Shivam, drop Book 2 right now I am begging you!!!</p>
+            </div>
+            <div class="comment">
+                <div class="comment-author">RogueVariable <span class="comment-date">5 hours ago</span></div>
+                <p class="comment-text">The train scene was absolute fire, but that twist? Unreal. Bruce is going to burn the whole Citadel down.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT FOR INTERACTIVITY -->
+    <script>
+        // --- VOTE LOGIC ---
+        let baseVotes = 1842; // Starting fake number to build hype
+        const voteBtn = document.getElementById('vote-btn');
+        const voteCountText = document.getElementById('vote-count');
+
+        // Check if user already voted in this browser
+        if(localStorage.getItem('votedForBook2') === 'true') {
+            voteBtn.classList.add('voted');
+            voteBtn.innerText = 'AUTHORIZATION CONFIRMED';
+            voteCountText.innerText = (baseVotes + 1).toLocaleString() + " Authorizations Granted";
+        }
+
+        function registerVote() {
+            if(localStorage.getItem('votedForBook2') !== 'true') {
+                localStorage.setItem('votedForBook2', 'true');
+                voteBtn.classList.add('voted');
+                voteBtn.innerText = 'AUTHORIZATION CONFIRMED';
+                voteCountText.innerText = (baseVotes + 1).toLocaleString() + " Authorizations Granted";
+            }
+        }
+
+        // --- COMMENT LOGIC ---
+        // Load user's local comments if they exist
+        window.onload = function() {
+            const savedComments = JSON.parse(localStorage.getItem('userComments')) || [];
+            const feed = document.getElementById('comment-feed');
+            
+            // Reverse so newest is at top
+            savedComments.reverse().forEach(comment => {
+                const commentHTML = `
+                    <div class="comment new-comment">
+                        <div class="comment-author">${comment.name} <span class="comment-date">Just now</span></div>
+                        <p class="comment-text">${comment.text}</p>
+                    </div>
+                `;
+                feed.insertAdjacentHTML('afterbegin', commentHTML);
+            });
+        };
+
+        function submitComment() {
+            const nameInput = document.getElementById('reader-name');
+            const msgInput = document.getElementById('reader-msg');
+            const name = nameInput.value.trim();
+            const text = msgInput.value.trim();
+
+            if(name === "" || text === "") {
+                alert("Don't leave blank transmissions. Enter a name and message.");
+                return;
+            }
+
+            // Create comment HTML
+            const feed = document.getElementById('comment-feed');
+            const newComment = `
+                <div class="comment new-comment">
+                    <div class="comment-author">${name} <span class="comment-date">Just now</span></div>
+                    <p class="comment-text">${text}</p>
+                </div>
+            `;
+            
+            // Insert at top of feed
+            feed.insertAdjacentHTML('afterbegin', newComment);
+
+            // Save to Local Storage so it stays when they refresh
+            const savedComments = JSON.parse(localStorage.getItem('userComments')) || [];
+            savedComments.push({ name: name, text: text });
+            localStorage.setItem('userComments', JSON.stringify(savedComments));
+
+            // Clear inputs
+            nameInput.value = "";
+            msgInput.value = "";
+        }
+    </script>
 
 </body>
 </html>
