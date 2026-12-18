@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자정의 서약 (The Midnight Vow) — Shivam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Nanum+Gothic+Coding:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #e4e4e7;
+            font-family: 'Noto Serif KR', serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* --- THEME STATES --- */
+        body.theme-cover {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Noto Sans KR', 'Montserrat', sans-serif;
+        }
+
+        body.theme-chapter {
+            background-color: #0b0b0d;
+            color: #e4e4e7;
+            font-family: 'Noto Serif KR', serif;
+        }
+
+        body.theme-interlude {
+            background-color: #000000;
+            color: #ffaa00;
+            font-family: 'Nanum Gothic Coding', monospace;
+        }
+
+        body.theme-cipher {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Nanum Gothic Coding', monospace;
+        }
+
+        body.theme-backcover {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Noto Sans KR', 'Montserrat', sans-serif;
+        }
+
+        /* --- FLOATING TOC BUTTON & DRAWER --- */
+        .toc-trigger {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1000;
+            background: rgba(11, 11, 13, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #e4e4e7;
+            border: 1px solid rgba(255, 0, 85, 0.45);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        }
+
+        .toc-trigger:hover {
+            border-color: #ff0055;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(255, 0, 85, 0.4);
+        }
+
+        body.theme-interlude .toc-trigger {
+            border-color: rgba(255, 170, 0, 0.6);
+            color: #ffaa00;
+            border-radius: 0;
+        }
+
+        body.theme-cipher .toc-trigger {
+            border-color: rgba(0, 255, 65, 0.6);
+            color: #00ff41;
+            border-radius: 0;
+        }
+
+        .toc-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .toc-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .toc-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(320px, 85vw);
+            height: 100%;
+            background: #0b0b0d;
+            border-left: 1px solid #27272a;
+            z-index: 1002;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .toc-drawer.open {
+            transform: translateX(0);
+        }
+
+        .toc-drawer-header {
+            padding: 20px;
+            border-bottom: 1px solid #27272a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toc-drawer-title {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .toc-close {
+            background: transparent;
+            border: 1px solid #3f3f46;
+            color: #a0a0aa;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toc-close:hover {
+            border-color: #ff0055;
+            color: #ff0055;
+        }
+
+        .toc-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 12px 30px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .toc-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-left: 2px solid transparent;
+            color: #c4c4cc;
+            padding: 11px 12px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .toc-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        .toc-item.active {
+            background: rgba(255, 0, 85, 0.12);
+            border-left-color: #ff0055;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* --- PAGE VIEWS --- */
+        .page-view {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            animation: pageFade 0.35s ease;
+        }
+
+        .page-view.active {
+            display: flex;
+        }
+
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 1. COVER PAGE --- */
+        .cover-view {
+            justify-content: center;
+            align-items: center;
+            padding: 30px 16px;
+        }
+
+        .cover-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: #0b0b0d;
+            border: 1px solid #27272a;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(255, 0, 85, 0.15), 0 20px 50px rgba(0, 0, 0, 0.8);
+            position: relative;
+            text-align: center;
+        }
+
+        .cover-image {
+            width: 100%;
+            height: 340px;
+            background-image: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .cover-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(11, 11, 13, 0) 0%, rgba(11, 11, 13, 1) 100%);
+        }
+
+        .cover-content {
+            padding: 0 32px 48px 32px;
+            position: relative;
+            z-index: 2;
+            margin-top: -65px;
+        }
+
+        .series-title {
+            color: #ff0055;
+            letter-spacing: 3px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+        }
+
+        .book-title {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin: 0 0 8px 0;
+            letter-spacing: 2px;
+            color: #ffffff;
+        }
+
+        .book-subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 5px;
+            color: #71717a;
+            margin-bottom: 24px;
+        }
+
+        .author-name {
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: #a0a0aa;
+            margin-bottom: 36px;
+        }
+
+        .author-name span {
+            color: #ffffff;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .cover-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .start-btn {
+            display: inline-block;
+            padding: 15px 38px;
+            background-color: transparent;
+            color: #ff0055;
+            border: 2px solid #ff0055;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            background-color: #ff0055;
+            color: #050505;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .resume-btn {
+            display: inline-block;
+            padding: 10px 24px;
+            color: #a0a0aa;
+            border: 1px solid #27272a;
+            border-radius: 24px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.25s ease;
+        }
+
+        .resume-btn:hover {
+            border-color: #ff0055;
+            color: #ffffff;
+        }
+
+        /* --- 2. STANDARD CHAPTERS --- */
+        .chapter-view {
+            justify-content: center;
+        }
+
+        .story-wrapper {
+            max-width: 660px;
+            width: 92%;
+            padding: 76px 16px 84px 16px;
+        }
+
+        .chapter-header {
+            font-family: 'Noto Serif KR', serif;
+            text-align: center;
+            margin-bottom: 54px;
+        }
+
+        .book-title-small {
+            font-family: 'Noto Sans KR', sans-serif;
+            letter-spacing: 4px;
+            font-size: 0.82rem;
+            color: #a0a0aa;
+            margin-bottom: 14px;
+        }
+
+        .header-divider {
+            width: 50px;
+            height: 2px;
+            background-color: #ff0055;
+            margin: 0 auto 24px auto;
+            box-shadow: 0 0 8px #ff0055;
+        }
+
+        .chapter-number {
+            color: #ff0055;
+            letter-spacing: 3px;
+            font-size: 0.88rem;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .chapter-title {
+            font-size: 2.15rem;
+            color: #ffffff;
+            margin: 0;
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+        }
+
+        .chapter-body p {
+            font-size: 1.07rem;
+            line-height: 1.95;
+            margin: 0 0 24px 0;
+            text-align: justify;
+            color: #e4e4e7;
+        }
+
+        .chapter-body p.inner-thought {
+            font-style: italic;
+            color: #b4b4c0;
+        }
+
+        .chapter-body p:first-of-type::first-letter {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 2.85rem;
+            font-weight: 700;
+            float: left;
+            margin: 4px 10px 0 0;
+            line-height: 1;
+            color: #ff0055;
+        }
+
+        .scene-divider {
+            width: 36px;
+            height: 1px;
+            background-color: #3f3f46;
+            margin: 42px auto;
+        }
+
+        .navigation-area {
+            margin-top: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px solid #27272a;
+            padding-top: 36px;
+        }
+
+        .prev-btn {
+            display: inline-block;
+            padding: 12px 22px;
+            color: #ff0055;
+            background: transparent;
+            border: 1px solid #ff0055;
+            border-radius: 25px;
+            text-decoration: none;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .prev-btn:hover {
+            background: rgba(255, 0, 85, 0.1);
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .next-btn {
+            display: inline-block;
+            padding: 12px 28px;
+            color: #0b0b0d;
+            background: #ff0055;
+            border: none;
+            border-radius: 25px;
+            text-decoration: none;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .next-btn:hover {
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .final-next-btn {
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.7);
+        }
+
+        /* --- 3. INTERLUDE (AMBER DECRYPTED FILE) --- */
+        .interlude-view {
+            justify-content: center;
+        }
+
+        .interlude-wrapper {
+            font-family: 'Nanum Gothic Coding', monospace;
+        }
+
+        .interlude-header {
+            text-align: center;
+            margin-bottom: 48px;
+            border-bottom: 1px solid #ffaa00;
+            padding-bottom: 28px;
+            box-shadow: 0 10px 20px -10px rgba(255, 170, 0, 0.3);
+        }
+
+        .alert-text {
+            color: #ff0000;
+            letter-spacing: 3px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            text-shadow: 0 0 8px rgba(255, 0, 0, 0.8);
+            font-weight: 700;
+        }
+
+        .interlude-title {
+            font-size: 1.95rem;
+            color: #ffaa00;
+            margin: 0;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 170, 0, 0.5);
+        }
+
+        .metadata {
+            margin-bottom: 36px;
+            font-size: 0.92rem;
+            line-height: 1.8;
+            color: #a08c5b;
+            text-align: left;
+            border-left: 2px solid #ffaa00;
+            padding-left: 15px;
+        }
+
+        .interlude-body p {
+            font-size: 1.05rem;
+            line-height: 1.95;
+            margin: 0 0 24px 0;
+            text-align: justify;
+            color: #ffaa00;
+        }
+
+        .interlude-body .highlight {
+            color: #ffffff;
+            font-weight: 700;
+            background-color: rgba(255, 170, 0, 0.18);
+            padding: 1px 6px;
+        }
+
+        .interlude-nav {
+            margin-top: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px dashed #ffaa00;
+            padding-top: 36px;
+        }
+
+        .interlude-prev-btn {
+            display: inline-block;
+            padding: 12px 22px;
+            color: #ffaa00;
+            background: transparent;
+            border: 1px solid #ffaa00;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            opacity: 0.78;
+        }
+
+        .interlude-prev-btn:hover {
+            opacity: 1;
+            box-shadow: 0 0 10px rgba(255, 170, 0, 0.4);
+        }
+
+        .interlude-next-btn {
+            display: inline-block;
+            padding: 12px 26px;
+            color: #ffaa00;
+            background: transparent;
+            border: 2px solid #ffaa00;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.92rem;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .interlude-next-btn:hover {
+            background: #ffaa00;
+            color: #000000;
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.8);
+        }
+
+        /* --- 4. CIPHER ZERO (GREEN TERMINAL) --- */
+        .cipher-view {
+            justify-content: center;
+            padding: 72px 20px 80px 20px;
+        }
+
+        .terminal-wrapper {
+            max-width: 700px;
+            width: 100%;
+            font-family: 'Nanum Gothic Coding', monospace;
+        }
+
+        .glitch-header {
+            color: #ffffff;
+            text-shadow: 0 0 5px #00ff41;
+            font-size: 1.45rem;
+            margin: 0 0 28px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #00ff41;
+            line-height: 1.4;
+        }
+
+        .data-stream {
+            font-size: 0.98rem;
+            line-height: 1.85;
+            white-space: pre-wrap;
+            background: rgba(0, 20, 0, 0.82);
+            padding: 22px;
+            border: 1px solid #003300;
+            color: #00ff41;
+        }
+
+        .red-text {
+            color: #ff3333;
+            font-weight: 700;
+        }
+
+        .cipher-nav {
+            margin-top: 36px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: space-between;
+        }
+
+        .nav-link {
+            display: inline-block;
+            color: #00ff41;
+            text-decoration: none;
+            border: 1px solid #00ff41;
+            padding: 11px 22px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: #00ff41;
+            color: #000000;
+        }
+
+        /* --- 5. BACK COVER --- */
+        .backcover-view {
+            flex-direction: column;
+            align-items: center;
+            padding: 68px 16px 60px 16px;
+        }
+
+        .back-cover-container {
+            width: 100%;
+            max-width: 650px;
+            background-color: #0b0b0d;
+            border: 1px solid #27272a;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.15), 0 20px 50px rgba(0, 0, 0, 0.8);
+            position: relative;
+            margin-bottom: 36px;
+        }
+
+        .back-image {
+            width: 100%;
+            height: 240px;
+            background-image: url('https://images.unsplash.com/photo-1509114397022-ed747cca3f65?q=80&w=1470&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .back-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(11, 11, 13, 0) 0%, rgba(11, 11, 13, 1) 100%);
+        }
+
+        .back-content {
+            padding: 0 36px 44px 36px;
+            text-align: center;
+        }
+
+        .status-header {
+            color: #00ffcc;
+            letter-spacing: 4px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+
+        .teaser-title {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1.35;
+            margin: 0 0 28px 0;
+            color: #ffffff;
+        }
+
+        .teaser-text {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.02rem;
+            line-height: 1.9;
+            color: #c4c4cc;
+            text-align: justify;
+            margin-bottom: 32px;
+        }
+
+        .teaser-text .highlight {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .author-signoff {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.1rem;
+            color: #ff0055;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .interactive-zone {
+            width: 100%;
+            max-width: 650px;
+            background-color: #08080a;
+            border: 1px solid #1f1f24;
+            border-radius: 8px;
+            padding: 36px 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .vote-section {
+            text-align: center;
+            padding-bottom: 36px;
+            border-bottom: 1px solid #1f1f24;
+            margin-bottom: 36px;
+        }
+
+        .vote-title {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.65rem;
+            color: #ffffff;
+            margin: 0 0 10px 0;
+        }
+
+        .vote-subtitle {
+            font-size: 0.9rem;
+            color: #a0a0aa;
+            margin: 0 0 24px 0;
+            line-height: 1.6;
+        }
+
+        .vote-btn {
+            display: inline-block;
+            padding: 15px 36px;
+            background-color: #ff0055;
+            color: #050505;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(255, 0, 85, 0.8); }
+            100% { box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); }
+        }
+
+        .vote-btn:hover {
+            transform: scale(1.04);
+            background-color: #ff1a66;
+        }
+
+        .vote-btn.voted {
+            background-color: #00ffcc;
+            color: #050505;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
+            animation: none;
+            cursor: default;
+        }
+
+        .vote-btn.voted:hover {
+            transform: none;
+        }
+
+        .vote-count {
+            display: block;
+            margin-top: 16px;
+            font-size: 0.86rem;
+            color: #00ffcc;
+            letter-spacing: 1px;
+        }
+
+        .comments-header {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.4rem;
+            color: #ffffff;
+            margin: 0 0 20px 0;
+            border-left: 3px solid #ff0055;
+            padding-left: 12px;
+        }
+
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+
+        .comment-input, .comment-textarea {
+            background-color: #0b0b0d;
+            border: 1px solid #27272a;
+            color: #ffffff;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 0.92rem;
+            padding: 12px 15px;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .comment-input:focus, .comment-textarea:focus {
+            border-color: #ff0055;
+        }
+
+        .comment-textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .submit-comment {
+            align-self: flex-end;
+            padding: 10px 24px;
+            background-color: transparent;
+            color: #a0a0aa;
+            border: 1px solid #444;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Noto Sans KR', sans-serif;
+            letter-spacing: 1px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            transition: all 0.3s ease;
+        }
+
+        .submit-comment:hover {
+            border-color: #ff0055;
+            color: #ff0055;
+        }
+
+        .comment-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .comment {
+            background-color: #0b0b0d;
+            padding: 16px;
+            border-radius: 6px;
+            border-left: 2px solid #27272a;
+        }
+
+        .comment.new-comment {
+            border-left-color: #00ffcc;
+            animation: pageFade 0.45s ease;
+        }
+
+        .comment-author {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .comment-date {
+            font-size: 0.75rem;
+            color: #71717a;
+            font-weight: 400;
+        }
+
+        .comment-text {
+            font-size: 0.92rem;
+            color: #a0a0aa;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .backcover-footer-nav {
+            width: 100%;
+            max-width: 650px;
+            margin-top: 32px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* --- MOBILE TUNING --- */
+        @media (max-width: 520px) {
+            .book-title { font-size: 2.45rem; }
+            .cover-content { padding: 0 22px 40px 22px; }
+            .chapter-title { font-size: 1.75rem; }
+            .story-wrapper { padding: 68px 12px 72px 12px; }
+            .chapter-body p { font-size: 1.02rem; line-height: 1.9; text-align: left; }
+            .interlude-body p { font-size: 0.98rem; text-align: left; }
+            .back-content { padding: 0 22px 36px 22px; }
+            .teaser-title { font-size: 1.65rem; }
+            .teaser-text { text-align: left; }
+            .interactive-zone { padding: 28px 18px; }
+            .data-stream { padding: 16px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body class="theme-cover">
+
+    <button class="toc-trigger" onclick="toggleToc(true)" aria-label="목차 열기">☰ 목차</button>
+    <div id="toc-overlay" class="toc-overlay" onclick="toggleToc(false)"></div>
+    <aside id="toc-drawer" class="toc-drawer" aria-label="챕터 목차">
+        <div class="toc-drawer-header">
+            <div class="toc-drawer-title">자정의 서약 — 목차</div>
+            <button class="toc-close" onclick="toggleToc(false)" aria-label="닫기">✕</button>
+        </div>
+        <div class="toc-list">
+            <button class="toc-item" data-target="cover" onclick="goTo('cover'); toggleToc(false);"><span class="toc-label">표지 — 자정의 서약</span></button>
+            <button class="toc-item" data-target="chapter1" onclick="goTo('chapter1'); toggleToc(false);"><span class="toc-label">제1장. 서막</span></button>
+            <button class="toc-item" data-target="chapter2" onclick="goTo('chapter2'); toggleToc(false);"><span class="toc-label">제2장. 학우들</span></button>
+            <button class="toc-item" data-target="chapter3" onclick="goTo('chapter3'); toggleToc(false);"><span class="toc-label">제3장. 출입 금지 구역</span></button>
+            <button class="toc-item" data-target="chapter4" onclick="goTo('chapter4'); toggleToc(false);"><span class="toc-label">제4장. 한밤의 조우</span></button>
+            <button class="toc-item" data-target="chapter5" onclick="goTo('chapter5'); toggleToc(false);"><span class="toc-label">제5장. 완벽한 소년</span></button>
+            <button class="toc-item" data-target="chapter6" onclick="goTo('chapter6'); toggleToc(false);"><span class="toc-label">제6장. 설계자의 게임</span></button>
+            <button class="toc-item" data-target="chapter7" onclick="goTo('chapter7'); toggleToc(false);"><span class="toc-label">제7장. 약한 고리</span></button>
+            <button class="toc-item" data-target="chapter8" onclick="goTo('chapter8'); toggleToc(false);"><span class="toc-label">제8장. 비밀 장부</span></button>
+            <button class="toc-item" data-target="chapter9" onclick="goTo('chapter9'); toggleToc(false);"><span class="toc-label">제9장. 조종실</span></button>
+            <button class="toc-item" data-target="chapter10" onclick="goTo('chapter10'); toggleToc(false);"><span class="toc-label">제10장. 설계자의 혈통</span></button>
+            <button class="toc-item" data-target="interlude" onclick="goTo('interlude'); toggleToc(false);"><span class="toc-label">막간: 마지막 기록</span></button>
+            <button class="toc-item" data-target="chapter11" onclick="goTo('chapter11'); toggleToc(false);"><span class="toc-label">제11장. 트로이의 목마</span></button>
+            <button class="toc-item" data-target="chapter12" onclick="goTo('chapter12'); toggleToc(false);"><span class="toc-label">제12장. 거미줄</span></button>
+            <button class="toc-item" data-target="chapter13" onclick="goTo('chapter13'); toggleToc(false);"><span class="toc-label">제13장. 상호 확증 파괴</span></button>
+            <button class="toc-item" data-target="chapter14" onclick="goTo('chapter14'); toggleToc(false);"><span class="toc-label">제14장. 자정의 서약</span></button>
+            <button class="toc-item" data-target="chapter15" onclick="goTo('chapter15'); toggleToc(false);"><span class="toc-label">제15장. 강철 덫</span></button>
+            <button class="toc-item" data-target="chapter16" onclick="goTo('chapter16'); toggleToc(false);"><span class="toc-label">제16장. 첫 피</span></button>
+            <button class="toc-item" data-target="chapter17" onclick="goTo('chapter17'); toggleToc(false);"><span class="toc-label">제17장. 공포의 설계</span></button>
+            <button class="toc-item" data-target="chapter18" onclick="goTo('chapter18'); toggleToc(false);"><span class="toc-label">제18장. 황동 와이어</span></button>
+            <button class="toc-item" data-target="chapter19" onclick="goTo('chapter19'); toggleToc(false);"><span class="toc-label">제19장. 입맞춤의 열역학</span></button>
+            <button class="toc-item" data-target="chapter20" onclick="goTo('chapter20'); toggleToc(false);"><span class="toc-label">제20장. 침묵의 복도</span></button>
+            <button class="toc-item" data-target="cipher_zero" onclick="goTo('cipher_zero'); toggleToc(false);"><span class="toc-label">CIPHER_ZERO // 심리 프로필</span></button>
+            <button class="toc-item" data-target="chapter21" onclick="goTo('chapter21'); toggleToc(false);"><span class="toc-label">제21장. 최상위 변수</span></button>
+            <button class="toc-item" data-target="chapter22" onclick="goTo('chapter22'); toggleToc(false);"><span class="toc-label">제22장. 하강</span></button>
+            <button class="toc-item" data-target="chapter23" onclick="goTo('chapter23'); toggleToc(false);"><span class="toc-label">제23장. 파멸의 엔진</span></button>
+            <button class="toc-item" data-target="chapter24" onclick="goTo('chapter24'); toggleToc(false);"><span class="toc-label">제24장. 마지막 변수</span></button>
+            <button class="toc-item" data-target="back_cover" onclick="goTo('back_cover'); toggleToc(false);"><span class="toc-label">제1부 완결 & 2부 투표</span></button>
+        </div>
+    </aside>
+
+    <main id="app">
+
+<section id="page-cover" class="page-view cover-view" data-theme="cover">
+    <div class="cover-container">
+        <div class="cover-image"></div>
+        <div class="cover-content">
+            <div class="series-title">크레센트 연대기 제1권</div>
+            <h1 class="book-title">자정의 서약</h1>
+            <div class="book-subtitle">THE MIDNIGHT VOW</div>
+            <div class="author-name">지은이 <span>Shivam</span></div>
+            <div class="cover-actions">
+                <a href="#chapter1" class="start-btn" onclick="goTo('chapter1'); return false;">입단 의식 시작하기</a>
+                <a href="#" id="resume-btn" class="resume-btn" style="display:none;" onclick="resumeReading(); return false;">이어서 읽기</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter1" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제1장</span>
+            <h2 class="chapter-title">서막</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">“우리는 스스로 악마를 만들어 낸다.” 어느 전설이 남긴 말이다. 하지만 그가 미처 덧붙이지 못한 진실이 하나 있다. 우리는 평생을 그 악마를 숨기기 위해 발버둥 치며 살아간다는 것. 그래 봤자 아무 소용없지만 말이다. 어둠은 언제나 우리가 어디에 있는지 정확히 알고 있으니까.</p>
+        <p class="inner-thought">나는 평생 ‘평온’이라는 퍼즐의 잃어버린 조각을 찾아 헤맸다. 하지만 삶은 내게 그 퍼즐을 완성하게 둘 생각이 추호도 없는 듯하다.</p>
+        <p>“야, 브루스. 듣고 있어?”</p>
+        <p>나는 눈을 한 번 깜빡이며 무거운 상념들을 다시 깊은 어둠 속으로 가라앉혔다.</p>
+        <p>“응. 오늘 저녁에 뭐 먹을지 생각하고 있었어.”</p>
+        <p class="inner-thought">나는 끔찍할 정도로 거짓말에 서툴다. 하지만 사람들은 어차피 자기가 보고 싶은 것만 본다. 그들의 무지야말로 나를 지켜 주는 가장 완벽한 방패다.</p>
+        <p class="inner-thought">내 옆에 앉아 있는 녀석은 잭이다. 평범한 키에 평범한 외모, 길 잃은 그림자처럼 늘 내 뒤를 졸졸 따라다닌다. 속으로는 치가 떨릴 만큼 역겹지만, 내 가면은 그런 기색조차 내비치지 않는다.</p>
+        <p class="inner-thought">그리고 그 옆에는 릴리가 있다. 나긋한 목소리에 다정한 분위기, 조용한 동경이 어린 눈빛으로 나를 바라보는 아이. 릴리는 자신이 나를 짝사랑하고 있다고 믿는다. 진짜 내 모습을 알게 된다면 공포에 질려 도망칠 텐데도.</p>
+        <p class="inner-thought">나는 브루스다. 적어도 이들이 알고 있는 이름은 그렇다. 나는 평생을 바쳐 완벽한 가면을 빚어 왔고, 그 덕분에 누구도 이 가면 아래 숨겨진 진실에 닿을 수 없었다. 한마디로, 나는 내 주변의 멍청이들이 자기 자신으로 살아가는 것보다 훨씬 더 완벽하게 ‘잘생기고 매력적인 친구’ 역할을 연기해 낸다.</p>
+        <p>“그러니까 오늘 축구 같이 할 거지?” 잭이 지나치게 들뜬 목소리로 물었다.</p>
+        <p>“당연하지.” 나는 연습으로 다듬어진 자연스러운 미소를 지어 보였다. “거절할 이유가 없잖아.”</p>
+        <p class="inner-thought">그들이 마주 웃는 동안, 진짜 나는 유리벽 너머에서 그 광경을 차갑게 지켜보고 있었다. 정말 이게 내가 해야 할 일일까? 이들의 유치한 놀이에 장단을 맞추고, 여기에 속한 척 연기하는 것? 내가 이들을 감당할 수 있느냐는 중요하지 않다. 진짜 질문은 따로 있다……. 마침내 내 가면이 벗겨지는 날, 과연 저들이 ‘진짜 나’를 감당할 수 있을까?</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#cover" class="prev-btn" onclick="goTo('cover'); return false;">표지로</a>
+            <a href="#chapter2" class="next-btn" onclick="goTo('chapter2'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter2" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제2장</span>
+            <h2 class="chapter-title">학우들</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">내 진짜 이름은 브루스가 아니다. 적어도 조각난 기억의 어딘가가 그렇게 속삭이고 있다. 하지만 그런 건 오래전에 신경 쓰기를 그만두었다. 가짜 이름 따위는 가면에 덧씌운 편리한 껍데기 하나에 불과하니까.</p>
+        <p class="inner-thought">부모님은 내가 세 살 때 돌아가셨다. 공식적인 사인은 비극적인 교통사고였지만, 나는 그 말을 단 한 글자도 믿지 않았다. 그 후 삼촌이 나를 거두었지만, 망가진 짐덩어리를 평생 떠안고 싶어 하는 사람은 아무도 없다. 여섯 살이 되던 해, 나는 이 기숙학교로 내던져졌다. 믿어야 할 모든 이들에게 버림받았다는 사실이 지금의 나를 꽤 잘 설명해 주는 셈이다.</p>
+        <p>“25페이지 30번째 줄 읽어 봐라…… 브루스.”</p>
+        <p>교사의 날카로운 목소리가 내 상념을 끊었다. 나는 이미 펼쳐 둔 교과서를 손에 든 채 천천히 자리에서 일어나, 매끄럽고 텅 빈 어조로 글을 읽기 시작했다.</p>
+        <p>“그의 두 손은 피로 미끈거렸고, 눈동자에는 깊은 절망이 서려 있었다. 그는 자신이 저지른 짓을 두려워했고, 이제 돌이킬 수 없음을 알았다. 공포가 그의 얼굴을 일그러뜨리던 순간, 그는 마침내 깨달았다…… 이것이 자신의 운명이라는 것을.”</p>
+        <p>교실에 숨 막히는 정적이 내려앉았다. 교사는 불편한 기색으로 나를 한참이나 응시하다가 겨우 헛기침을 했다.</p>
+        <p>“앉아라, 브루스. 감정 표현이…… 지나칠 정도로 생생하구나.”</p>
+        <p class="inner-thought">나는 자리에 앉아 무심한 시선으로 교실 안을 훑었다. 내 반은 구역질 나는 인간들로 가득하다. 역겨울 정도로 친절한 척 굴다가도 등만 돌리면 서로를 물어뜯는 놈들. 조용히 앉아 한심한 야망이나 품고 있는 놈들. 예의 바른 미소 뒤에 끊임없는 짜증을 감추는 놈들도 있고, 겉으로는 당당해 보이지만 밤마다 어둠 속에서 숨죽여 우는 놈들도 있다.</p>
+        <p class="inner-thought">나는 그들 하나하나의 속내를 꿰뚫어 본다. 하지만 그들의 위태로운 삶을 분석하던 중, 머릿속에 공허한 질문 하나가 메아리쳤다. 그렇다면 나는 대체 어떤 인간인가?</p>
+        <p class="inner-thought">내 안의 어둠이 대답해 주기를 기다렸다. 하지만 이번만큼은, 그 어둠마저 완전한 침묵을 지켰다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter1" class="prev-btn" onclick="goTo('chapter1'); return false;">이전 화</a>
+            <a href="#chapter3" class="next-btn" onclick="goTo('chapter3'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter3" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제3장</span>
+            <h2 class="chapter-title">출입 금지 구역</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">낮은 그저 무대일 뿐이다. 불이 꺼지고 나면, 진짜 내가 비로소 무대 아래로 내려온다.</p>
+        <p>방 건너편에서 잭이 가볍게 코를 골고 있었다. 나는 침대에서 빠져나와 ‘평범한 아이’의 가면을 베개 위에 고이 벗어 두었다.</p>
+        <p>교장실에 침입하기로 한 건 충동적인 결정이 아니었다. 지난 3주 동안 나는 학교 내부망에 몰래 백그라운드 스크립트를 돌려 두고 있었다. 행정실 방화벽에서 기묘한 이상 징후를 발견했기 때문이다. 엄격한 모듈러 주기에 따라 24시간마다 예측 가능한 순환 패턴으로 암호화 키를 바꾸는 숨겨진 데이터 스트림. 단순한 오류가 아니었다. 디지털 금고였다.</p>
+        <p>오늘 밤 마침내 그 배열을 풀어냈을 때, 화면에 뜬 것은 디지털 파일이 아니었다. 물리적인 위치 좌표 하나였다. <em>기록 보관함 B, 교장 개인 서재.</em></p>
+        <p class="inner-thought">새벽 1시, 이 감옥 같은 학교의 복도는 죽은 듯 고요하다. 나는 야간 경비원들보다도 순찰 경로를 더 잘 알고 있었다. 묵직한 참나무 문 앞에 도착하는 데는 2분도 채 걸리지 않았다.</p>
+        <p class="inner-thought">사람들은 문이 잠겨 있으면 안전하다고 착각한다. 하지만 잠긴 문이 뜻하는 건 오직 하나다. 그 안에 숨길 만한 가치가 있는 무언가가 있다는 것.</p>
+        <p>나는 미리 주머니에 챙겨 둔 작은 텐션 와이어를 꺼내 10초도 안 되어 낡은 황동 자물쇠를 따냈다. 어둠 속에서 찰칵거리는 소리가 꽤 크게 울렸지만, 다가오는 발소리는 없었다.</p>
+        <p>손전등을 바닥으로 향하게 한 채 안으로 미끄러져 들어갔다. 곧장 안쪽의 육중한 철제 기록 보관함으로 향했다. 보관함 B. 내 파일.</p>
+        <p>파일을 꺼내 들었지만 수상할 정도로 얇았다. 성적표도, 내가 이곳에 버려졌을 당시의 심리 평가 기록도 없었다. 그 안에는 색이 바랜 폴라로이드 사진 단 한 장뿐이었다.</p>
+        <p class="inner-thought">사진을 내려다본 순간, 몇 년 만에 처음으로 내 가면이 완전히 무너져 내렸다. 숨이 멎었다.</p>
+        <p>엄마와 아빠였다. 딱 내 또래, 열일곱이나 열여덟쯤 되어 보였다. 게다가 두 사람이 서 있는 곳은 바로 이 교장실이었다. 그들을 둘러싼 다른 학생들, 그리고 아버지의 바로 뒤에는 훨씬 젊은 시절의 현 교장이 서 있었다.</p>
+        <p class="inner-thought">하지만 내 피를 차갑게 식힌 건 그게 아니었다. 아버지의 재킷 위, 그리고 어머니의 손목에 검은 잉크로 새겨진 기묘한 문양—단검이 관통한 초승달이었다.</p>
+        <p>그들이 나를 이 학교에 보낸 건 우연이 아니었다. 부모님은 이곳에서 벌어지는 어떤 어두운 게임의 일부였다. 그리고 그 교통사고는…… 사고가 아니었다. 처형이었다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter2" class="prev-btn" onclick="goTo('chapter2'); return false;">이전 화</a>
+            <a href="#chapter4" class="next-btn" onclick="goTo('chapter4'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter4" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제4장</span>
+            <h2 class="chapter-title">한밤의 조우</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">손이 정말로 떨리고 있었다. 태어나 처음으로, 나를 안전하게 지켜 주던 차가운 이성에 균열이 갔다.</p>
+        <p class="inner-thought">대체 무엇이 진실이었을까? 그 교통사고도, 삼촌과 보낸 외로운 세월도, 하필 이 학교에 오게 된 것도? 어쩌면 나는 내가 볼 수도 없는 체스판 위에서, 누군가가 원하는 칸으로 정확히 옮겨진 말에 불과했던 건 아닐까?</p>
+        <p>나는 사진을 재킷 안주머니 깊숙이 밀어 넣었다.</p>
+        <p class="inner-thought">공황은 내가 누릴 수 없는 사치다. 적어도 오늘 밤만큼은.</p>
+        <p>눈을 감고 천천히 계산된 숨을 들이마신 뒤, 밀려오는 두려움을 두꺼운 얼음장 아래로 짓눌러 버렸다. 혼란스럽고 겁먹은 아이는 사라졌다. 다시 전략가가 돌아왔다.</p>
+        <p>교장실을 빠져나와 무거운 황동 문을 다시 잠갔다. 복도는 칠흑같이 어두웠다. 그림자 속을 타고 걸으며 돌바닥 위로 발소리 하나 남기지 않았다. 그런데 기숙사로 향하는 마지막 모퉁이를 막 돌던 순간, 부드러운 목소리가 정적을 갈랐다.</p>
+        <p>“브루스?”</p>
+        <p>몸이 굳었다. 찰나의 순간 근육이 잔뜩 긴장했다. 하지만 곧 아무렇지 않게 가면이 제자리를 찾았다. 나는 뒤를 돌아보며 다정하고도 살짝 놀란 듯한 미소를 지어 보였다.</p>
+        <p>릴리였다. 헐렁한 카디건을 걸친 채 빈 유리잔을 손에 들고 있었다.</p>
+        <p>“릴리.” 나는 따뜻하고 흔들림 없는 목소리로 속삭였다. “이 늦은 시간에 안 자고 뭐 해?”</p>
+        <p>“그건 내가 묻고 싶은 말인데.” 릴리가 부드럽게 말하며 한 걸음 다가왔다. 창문으로 스며든 달빛이 그녀의 눈동자에 내려앉았다.</p>
+        <p class="inner-thought">유대감을 원하고 있군. 우리가 어둠 속에서 조용하고 낭만적인 순간을 나누는 순진한 불면증 환자 둘이라고 생각하는 모양이다.</p>
+        <p>“그냥 잠이 안 와서.” 나는 예의 바른 나약함을 듬뿍 담아 거짓말을 흘렸다. “머리 좀 식히고 싶었거든. 여기 벽들이 가끔 숨 막히게 조여 오는 기분, 너도 알잖아.”</p>
+        <p>그녀의 표정이 순식간에 누그러지더니, 공감 어린 미소가 입가에 번졌다. “무슨 느낌인지 딱 알 것 같아. 잘 자, 브루스.”</p>
+        <p>“잘 자, 릴리. 푹 쉬어.”</p>
+        <p>나는 뒤돌아보지 않도록 주의하며 침착하고 느긋한 걸음으로 자리를 떴다. 하지만 기숙사 방문을 닫고 들어선 순간, 그 매력적인 미소는 내 얼굴에서 흔적도 없이 사라졌다.</p>
+        <p>잭은 여전히 요란하게 코를 골고 있었다. 나는 침대 끝에 걸터앉아 어둠 속에서 다시 사진을 꺼내 들었다. 내 시선이 젊은 시절의 교장 얼굴에 못 박혔다.</p>
+        <p class="inner-thought">그 자에 대한 모든 것을 알아내야 한다. 그의 일정, 일과 후의 행적, 누구와 접촉하는지, 그리고 저 문양이 정확히 무엇을 뜻하는지. 이 감옥의 주인을 미행할 것이다. 그의 삶을 조각조각 뜯어내어, 만약 부모님의 죽음에 손끝 하나라도 보탰다면…… 단순히 벌주는 걸로 끝내지 않겠다. 완전히 파멸시켜 버릴 것이다.</p>
+        <p class="inner-thought">하지만 권력자의 우리 안에 갇힌 채, 어떻게 그를 사냥할 수 있을까? 그리고 마침내 내가 첫 수를 두었을 때…… 과연 나는 살아남을 수 있을까?</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter3" class="prev-btn" onclick="goTo('chapter3'); return false;">이전 화</a>
+            <a href="#chapter5" class="next-btn" onclick="goTo('chapter5'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter5" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제5장</span>
+            <h2 class="chapter-title">완벽한 소년</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">영화에서는 모든 게 참 쉬워 보인다. 훔친 노트북에 키보드를 몇 번 두드리고, 어둠 속에서 거짓말 몇 마디만 속삭이면 악당의 비밀이 순순히 손에 떨어지니까.</p>
+        <p class="inner-thought">나는 그런 시나리오들을 머릿속으로 굴려 본 뒤 곧바로 폐기했다. 현실은 훨씬 냉혹하다. 교장은 허술한 디지털 흔적이나 남기며 이 사적인 제국을 세운 사람이 아니며, 이곳의 교직원들은 그를 너무나 두려워해서 학생 따위의 회유에 넘어갈 리 없었다. 몰래 기웃거리다가는 꼬리만 밟힐 뿐이다.</p>
+        <p class="inner-thought">요새에 침투하고 싶다면 어둠 속에서 성벽을 기어오르는 게 아니다. 왕이 스스로 정문을 열고 나를 초대하게 만들어야 한다.</p>
+        <p>그 후 몇 주 동안, 나는 가면을 단순히 쓰는 데 그치지 않고 무기로 만들었다. 이 뒤틀린 학교가 가장 높이 평가하는 완벽한 인간상이 된 것이다.</p>
+        <p>중간고사는 땀 한 방울 흘리지 않고 압도적인 성적으로 휩쓸었다. 축구 경기에서는 결승골을 넣고, 잭과 친구들이 환호하는 사이 겸손하고 숨 가쁜 미소를 지어 보였다. 미술 시간에 내 캔버스는 철저히 계산된 걸작이었다. 깊이를 보여 줄 만큼의 감정은 담되, 보는 이들이 불편해하지 않을 정도로 절제된 그림. 모든 복도, 모든 교실, 모든 대화 속에서 나는 예의 바르고, 뛰어나고, 한 치의 흠도 없는 학생이었다.</p>
+        <p class="inner-thought">아직 명확한 표적은 없었다. 부모님의 사진은 조각의 절반이 사라진 퍼즐이자 풀리지 않는 혼돈의 매듭이었다. 하지만 직감이 말하고 있었다. 가까워지는 것 자체가 권력이라고. 나는 진실이 마침내 새어 나올 순간을 대비해 체스판을 세팅하고 있었다.</p>
+        <p>미끼가 물리기까지는 정확히 3주하고도 나흘이 걸렸다.</p>
+        <p>“브루스, 교장 선생님께서 교장실로 오라고 하신다.” 어느 날 오후, 역사 교사가 기묘한 경외심이 섞인 목소리로 전했다.</p>
+        <p>이번에는 대낮에 그 무거운 황동 손잡이 문 앞에 섰다. 교장은 육중한 마호가니 책상 뒤에 앉아, 어둠 속에서 보았던 것만큼이나 위압적이고 침착한 모습으로 나를 기다리고 있었다. 하지만 그가 고개를 들어 나를 바라본 순간, 나는 그의 눈에서 그것을 읽었다.</p>
+        <p class="inner-thought">아무것도 모르고 있군. 18년에 걸쳐 완성한 기만의 걸작을 마주하고서도, 그저 촉망받는 젊은이만 보고 있다. 바로 눈앞에 앉아 있는 괴물은 전혀 보지 못한 채.</p>
+        <p>“브루스.” 교장이 두 손끝을 맞대며 매끄럽게 입을 열었다. “최근 모든 과목에서 보여 준 자네의 성과는 그야말로 경이롭더군. 이제 자네의…… 진정한 잠재력에 대해 이야기를 나눠 볼 때가 된 것 같네.”</p>
+        <p>나는 따뜻하고, 겸손하며, 완전히 텅 빈 미소로 화답했다.</p>
+        <p class="inner-thought">게임을 시작해 볼까.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter4" class="prev-btn" onclick="goTo('chapter4'); return false;">이전 화</a>
+            <a href="#chapter6" class="next-btn" onclick="goTo('chapter6'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter6" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제6장</span>
+            <h2 class="chapter-title">설계자의 게임</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">“세상이 왜 늘 붕괴 직전에 놓여 있는지 아나, 브루스?” 교장이 속삭임에 가까운 낮은 목소리로 물었다.</p>
+        <p>그는 나를 보지 않았다. 달빛에 잠긴 드넓은 교정을 창밖으로 내려다보고 있을 뿐이었다.</p>
+        <p>“박수갈채를 갈망하는 자들이 세상을 굴리기 때문이지. 정치인, 억만장자, 인플루언서…… 그들은 모두 그저 주목받길 갈망하는 무대 위 배우들일 뿐이야. 하지만 배우는 대본을 쓰지 않는다.”</p>
+        <p>그가 마침내 몸을 돌렸다. 그의 눈동자에 서린 냉기는 절대적이었다. “대본은 우리가 쓰지.”</p>
+        <p class="inner-thought">나는 근육 하나 움직이지 않았다. 그저 그의 말이 우리 사이의 침묵 속으로 스며들게 내버려 두었다.</p>
+        <p>“이 학교는 하나의 농장이야, 브루스. 여기 학생들의 99퍼센트는 졸업 후 승진에 목을 매며, 스스로에게 자유 의지가 있다고 굳게 믿은 채 비참할 정도로 평범한 삶을 살게 되지. 하지만 극소수의 몇 퍼센트…… 진정한 ‘설계자’의 혈통이 존재한다. 바로 ‘크레센트’지.”</p>
+        <p>“정확히 무엇을 설계하시는 겁니까?” 나는 가면을 완벽히 유지한 채 매끄러운 목소리로 물었다.</p>
+        <p>“질서.” 그가 지체 없이 답했다. “인류는 혼돈스럽고 자기 파괴적인 기계다. 내버려 두면 스스로를 불태워 재로 만들어 버리지. 우리의 사명은 고삐를 쥐는 것이다. 우리는 졸업생들에게 그저 일자리를 주지 않아, 브루스. 배치한다. 사회의 정확한 급소에 말이지. 대법관. 언론 재벌. 총리의 귓가에 속삭이는 참모.”</p>
+        <p>그가 천천히 책상으로 걸어와 주먹 쥔 손등에 체중을 실었다. “우리는 명성을 쫓지 않아. 명성은 약점이니까. 대중이 누군가 자신들을 지배하고 있다는 걸 깨닫는 순간, 반란이 일어난다. 그래서 우리는 철저한 어둠 속에서 움직이지. 양들은 늑대가 성문을 지키고 있다는 걸 모를 때만 편히 잠드는 법이니까. 자유 의지라는 환상이 세상을 온순하게 길들이는 열쇠다.”</p>
+        <p class="inner-thought">천재적이었다. 동시에 소름 끼쳤다. 이곳은 부잣집 도련님들의 사교 클럽이 아니었다. 인형 조종사들을 찍어 내는 공장이었다. 그리고 내 부모님은…… 그 실을 당기던 사람이었거나, 아니면 그 실에 얽혀 죽은 것이었다.</p>
+        <p>“내 보기에 자네는 설계자의 머리를 타고났어, 브루스.” 교장이 조용히 말했다. “하지만 게임을 이해하는 것과 직접 플레이하는 것은 다르지. 손을 드러내지 않고도 배우 하나를 완벽히 통제할 수 있다는 증명이 필요하네.”</p>
+        <p>그가 윤이 나는 마호가니 책상 위로 빳빳한 서류 봉투 하나를 밀어 보냈다.</p>
+        <p>“줄리안 밴스.”</p>
+        <p class="inner-thought">줄리안. 이 학교의 완벽한 우등생. 토론부 주장이자 정계 명문가의 후계자, 흠잡을 데 없는 소년.</p>
+        <p>“줄리안은 명석하지만 오만해.” 교장이 나직하게 말을 이었다. “그 아이는 배우가 되고 싶어 해. 박수갈채를 원하지. 그게 그를 예측 불가능하게 만들어. 우리 조직은 예측 불가능성을 용납하지 않는다. 퇴학시키는 건 원치 않아. 퇴학당한 학생은 순교자가 되니까. 나는 그 아이에게 목줄을 채우고 싶네.”</p>
+        <p>교장이 서류 봉투를 가볍게 두드렸다. “금요일 자정까지, 줄리안의 미래가 완전히 우리 손아귀에 떨어질 만큼 치명적인 비밀을 캐내거나, 실수를 설계하거나, 상황을 만들어 내라. 손끝 하나 대서는 안 돼. 폭력도 금지다. 그리고 줄리안은 자신의 몰락을 꾸민 장본인이 자네라는 걸 결코 알아서는 안 된다.”</p>
+        <p>교장이 내 눈을 똑바로 응시했다. “그 아이의 완벽한 굴복을 가져오면, 자네는 우리 사이에서 마땅한 자리를 얻게 될 거야. 자네 가문의 유산에 대한 진실도 비로소 듣게 되겠지. 실패한다면…… 영원히 눈먼 배우로 살아가게 될 뿐이고.”</p>
+        <p class="inner-thought">흠결 없는 소년을 안에서부터 무너뜨리는 것. 보이지 않는 손이 되어 한 사람의 인생을 망가뜨리는 것. 잔혹하면서도 매혹적인 퍼즐이었다.</p>
+        <p>나는 눈도 깜빡이지 않고, 망설임도 없이 손을 뻗어 봉투를 집어 들었다.</p>
+        <p>“금요일 밤에 뵙겠습니다.” 나는 등을 돌려 문으로 걸어갔다.</p>
+        <p class="inner-thought">교장은 자신이 나를 시험하고 있다고 믿는다. 스스로가 연출가라고 착각하고 있지. 하지만 그는 방금 내게 이 거대한 무대의 열쇠를 넘겨주었다. 내가 줄리안 밴스를 끝장내고 나면…… 크레센트는 나를 단순히 초대하는 데 그치지 않을 것이다. 나를 두려워하게 될 테니까.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter5" class="prev-btn" onclick="goTo('chapter5'); return false;">이전 화</a>
+            <a href="#chapter7" class="next-btn" onclick="goTo('chapter7'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter7" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제7장</span>
+            <h2 class="chapter-title">약한 고리</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">완벽한 인간 따위는 존재하지 않는다. 완벽함이란 그저 자금이 넉넉히 투입된 환상일 뿐이다. 어떤 구조물이 겉보기에 난공불락처럼 보인다면, 그건 부패가 토대 깊숙한 곳에 숨겨져 있다는 뜻일 뿐이다.</p>
+        <p>금요일 자정 마감까지 사흘 남은 화요일 오후. 줄리안 밴스는 안뜰 건너편 테이블에 앉아 자신을 추앙하는 학생들 사이에서 군림하고 있었다. 완벽하게 정돈된 머리, 여유롭고 자신감 넘치는 미소, 자연스러운 매력까지—영락없는 미래의 상원의원 같았다.</p>
+        <p class="inner-thought">나는 20분 동안 그를 관찰했다. 대부분의 사람들은 줄리안을 보며 왕을 떠올린다. 하지만 내 눈에는 보이지 않는 무거운 짐을 짊어진 한 남자가 보였다. 그는 시계를 네 번이나 확인했다. 테이블 아래로 왼쪽 다리를 초조하게 떨고 있었고, 입가의 미소는 끝내 눈까지 닿지 못했다.</p>
+        <p class="inner-thought">줄리안은 극심한 압박을 받고 있었다. 그리고 압박받는 인간은 반드시 실수를 저지른다.</p>
+        <p>“되게 위압적이지 않아?”</p>
+        <p>고개를 돌리자 릴리가 도서관 책들을 한 아름 안은 채 내 옆에 서 있었다. 그녀의 시선 역시 줄리안을 향해 있었다.</p>
+        <p>“그런 것 같네.” 나는 가장 다정하고 소박한 미소를 지어 보였다. “언제나 모든 걸 완벽하게 통제하고 있는 것처럼 보이잖아.”</p>
+        <p>“항상 그런 건 아니야.” 릴리가 책을 고쳐 안으며 나직하게 중얼거렸다. “나 목요일마다 학생 행정실에서 일하잖아. 지난주에 줄리안이 재무 국장인 해리슨 선생님과 다투는 걸 봤거든. 줄리안이…… 엄청 다급해 보였어. 근데 내가 들어가자마자 둘 다 웃으면서 토론부 예산 얘기하는 척하더라.”</p>
+        <p class="inner-thought">세상에, 조용한 사람들의 관찰력이란 얼마나 사랑스러운가. 아무도 그들을 보지 않기 때문에, 그들은 오히려 모든 것을 본다.</p>
+        <p>“이상하네.” 나는 은근히 걱정하는 척 부드럽게 말했다. “무슨 문제 생긴 건 아니었으면 좋겠는데.”</p>
+        <p>“별일 아니겠지.” 릴리는 자신이 방금 줄리안을 파멸시킬 열쇠를 내 손에 쥐여 주었다는 사실은 꿈에도 모른 채 미소 지었다.</p>
+        <p class="inner-thought">해리슨 국장. 2년 전 심각한 도박 중독으로 물의를 빚었지만 학교 측에서 조용히 덮어 준 인물이다. 줄리안이 돈 문제로 다급해졌다면, 이 완벽한 우등생은 단순히 오만한 게 아니다. 빚을 지고 있는 것이다.</p>
+        <p class="inner-thought">어둠 속에서 줄리안의 방에 침입할 필요도 없었다. 그저 줄리안이 자신의 가방에서 딱 60초만 눈을 떼게 만들면 충분했다.</p>
+        <p>다음 날 점심시간, 나는 잭 옆자리에 앉았다. 줄리안의 테이블은 정확히 15피트 떨어져 있었다. 줄리안의 가죽 메신저백이 그의 의자 옆 바닥에 놓여 있었다.</p>
+        <p>“야, 잭.” 나는 식당 건너편의 한 여학생을 가리키며 무심하게 말했다. “저기 사라 아니야? 아까부터 계속 너 쳐다보는 것 같은데.”</p>
+        <p>잭의 고개가 번쩍 들렸다. 그의 얼굴이 순식간에 설렘으로 붉어졌다. “야, 진짜야? 가서 말 걸어 볼까?”</p>
+        <p>“던지지도 않은 슛은 100퍼센트 빗나가는 법이지.” 나는 격려하듯 웃어 보였다.</p>
+        <p>잭은 긴장한 기색으로 셔츠를 매만지며 식판을 들고 일어섰다. 사라에게 온 정신이 팔려 발밑은 보지도 않았다. 그가 줄리안의 테이블 옆을 지나가려는 찰나, 나는 은밀히 발을 뻗어 잭의 의자 다리를 그의 동선 쪽으로 딱 1인치 밀어 넣었다.</p>
+        <p>잭이 발에 걸려 넘어졌다. 손에서 놓친 식판이 허공을 가르더니, 뜨거운 커피와 수프가 해일처럼 줄리안의 새하얀 셔츠 위로 쏟아졌다.</p>
+        <p>식당 곳곳에서 탄식이 터져 나왔다. 줄리안이 벌떡 일어섰고, 완벽한 가면이 찰나의 순간 벗겨지며 순수하고 독기 어린 분노가 드러났다가 곧바로 다시 눌려 들어갔다.</p>
+        <p>“정, 정말 미안해!” 잭이 경악한 얼굴로 말을 더듬었다.</p>
+        <p>“……괜찮아.” 줄리안은 이를 악문 채 망가진 셔츠를 부질없이 닦아 내며 내뱉었다. “라커룸 가서 갈아입고 올게.”</p>
+        <p>줄리안은 공개적인 망신에 온 신경이 쏠린 나머지, 바닥에 놓인 가죽 가방을 그대로 두고 식당을 박차고 나갔다.</p>
+        <p class="inner-thought">식당 안의 모든 시선이 잭에게 쏠려 있었다. 모두가 엉망이 된 바닥만 쳐다보고 있었다. 나를 보는 사람은 아무도 없었다.</p>
+        <p>나는 태연하게 몸을 숙여 신발 끈을 묶는 척했다. 물 흐르듯 자연스러운 한 번의 동작으로 줄리안의 가방 걸쇠를 풀고 손을 집어넣어 그의 개인 가죽 플래너를 빼냈다. 재킷 안으로 밀어 넣은 뒤 신발 끈을 마저 묶고 다시 자리에 앉아, 아무 일도 없었다는 듯 샌드위치를 먹기 시작했다.</p>
+        <p class="inner-thought">총 소요 시간: 6초.</p>
+        <p class="inner-thought">교장은 줄리안에게 목줄을 채우길 원한다. 자, 이제 이 완벽한 소년이 그토록 필사적으로 숨기려는 게 뭔지 한번 들여다볼까.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter6" class="prev-btn" onclick="goTo('chapter6'); return false;">이전 화</a>
+            <a href="#chapter8" class="next-btn" onclick="goTo('chapter8'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter8" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제8장</span>
+            <h2 class="chapter-title">비밀 장부</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">사람들은 비밀을 지킨다는 게 그저 입을 다무는 일이라고 생각한다. 아니다. 비밀을 지키는 건 온종일 매달려야 하는 고된 노동이다. 끊임없는 관리, 편집증적인 경계심, 그리고 무엇보다…… 반드시 흔적이 남는다.</p>
+        <p>잭이 아직 축구 연습에 가 있는 사이, 나는 기숙사 방문을 잠그고 줄리안의 가죽 플래너를 책상 위에 던져 놓았다.</p>
+        <p>언뜻 보기에는 학교 최고의 우등생에게서 기대할 법한 내용 그대로였다. 색깔별로 정리된 학습 계획표, 토론부 전략, 대입 준비 회의 일정. 하지만 뒤쪽 페이지로 넘길수록 반듯하던 필체가 다급하고 거친 휘갈김으로 변해 갔다.</p>
+        <p>빼곡한 숫자들. 날짜들. 그리고 반복해서 등장하는 이니셜, W.H.</p>
+        <p>윌리엄 해리슨. 재무 국장이었다.</p>
+        <p class="inner-thought">나는 노트를 꺼내 날짜들을 대조하기 시작했다. 줄리안이 기록한 건 단순한 일정이 아니었다. 이건 장부였다. 그것도 겹겹이 암호화된 장부.</p>
+        <p class="inner-thought">하지만 암호란 쓰는 사람이 읽는 사람보다 똑똑할 때만 효력이 있는 법이다. 줄리안은 똑똑했다. 하지만 나는 아예 종자가 다르다.</p>
+        <p>그의 단순한 치환 암호를 푸는 데는 40분도 채 걸리지 않았다. 숫자들이 달러 금액으로 변환되면서 아름답고도 끔찍한 그림이 서서히 윤곽을 드러냈다. 줄리안은 막대한 돈을 빼돌리고 있었다. 토론부 기금에서 추적이 불가능한 단위로 쪼개진 수천 달러가 해리슨이 관리하는 역외 계좌로 고스란히 흘러 들어가고 있었다.</p>
+        <p>하지만 왜? 흠잡을 데 없는 미래를 보장받은 부잣집 도련님이 왜 연방 교도소에 갈 위험까지 감수하며 학교 공금을 횡령한 걸까?</p>
+        <p>해독을 이어 갔다. 해답은 맨 마지막 페이지에 묻혀 있었다. 작년 10월 14일 밤, 극도의 공황 상태에서 휘갈겨 쓴 기록이었다.</p>
+        <p class="inner-thought">10/14 - 새벽 2:00. 9번 국도. 자전거 탄 여자아이. W.H.가 차를 봤다. 교통 CCTV 삭제 비용으로 1만 달러 지급. 이걸로는 부족하다.</p>
+        <p>나는 의자 등받이에 천천히 몸을 기대며 차가운 미소를 지었다.</p>
+        <p class="inner-thought">뺑소니였다. 누구도 건드릴 수 없던 줄리안 밴스가 술에 취해 국도에서 지역 소녀를 치고, 흔적을 지우기 위해 해리슨에게 입막음 돈을 건넨 것이다. 하지만 해리슨 같은 타락한 도박꾼은 결코 만족할 줄 모른다. 그날 이후로 줄리안의 피를 끝없이 빨아먹고 있었던 셈이다.</p>
+        <p>교장은 줄리안이 영원히 크레센트에 종속될 만큼 치명적인 약점을 찾아내라고 했다. 그에게 목줄을 채우라고 했다.</p>
+        <p class="inner-thought">나는 그보다 훨씬 더한 짓을 할 것이다. 그 목줄을 목에 감아 숨통이 끊어질 때까지 조여 버릴 테니까.</p>
+        <p>나는 해독한 내용을 적은 노트 페이지를 찢어 깔끔하게 접은 뒤 새하얀 봉투에 넣었다. 그리고 겉면에 단정한 필체로 딱 한 줄을 적었다.</p>
+        <p class="inner-thought">9번 국도의 일을 알고 있다. 자정에 낡은 온실로 나와라. 혼자서.</p>
+        <p class="inner-thought">덫은 놓였다. 이제 그 완벽한 소년이 제 발로 어둠 속으로 걸어 들어오기를 기다릴 뿐이다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter7" class="prev-btn" onclick="goTo('chapter7'); return false;">이전 화</a>
+            <a href="#chapter9" class="next-btn" onclick="goTo('chapter9'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter9" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제9장</span>
+            <h2 class="chapter-title">조종실</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">낡은 온실 안에는 축축한 흙과 부패한 냄새가 진동했다. 금이 간 유리 천장 사이로 날카로운 달빛 조각들이 쏟아져 무성한 덩굴을 갈랐다. 무언가를, 혹은 누군가를 파묻기에 더없이 완벽한 장소였다.</p>
+        <p>자정 정각, 나는 녹슨 철문을 밀고 안으로 들어섰다.</p>
+        <p>줄리안은 이미 그곳에 와서 우리에 갇힌 짐승처럼 서성이고 있었다. 내 발소리를 듣자마자 두 주먹을 불끈 쥔 채 홱 돌아섰다. 하지만 달빛이 내 얼굴을 비춘 순간, 그의 온몸이 돌처럼 굳어 버렸다. 그의 눈동자에 서린 순수하고 날것 그대로의 충격은 거의 황홀할 지경이었다.</p>
+        <p>“브루스?” 갈라진 목소리가 새어 나왔다. “네가 대체 여기서 뭐 하는 거야?”</p>
+        <p class="inner-thought">상황을 이해하려고 애쓰고 있군. 미적분 수업에서 보던 예의 바르고 무해한 아이와 지금 자신을 궁지로 몰아넣은 포식자를 머릿속에서 필사적으로 연결해 보려는 중이다.</p>
+        <p>충격은 정확히 3초간 이어졌고, 곧 그의 생존 본능이 고개를 들었다. 줄리안의 등이 꼿꼿이 펴졌다. 오만하고 도도한 우등생의 얼굴이 돌아와 분노로 공황을 덮어씌웠다. 그는 명품 재킷 안주머니에서 두툼한 흰 봉투를 꺼내 근처 화분 작업대 위로 던졌다. 묵직한 소리가 울렸다.</p>
+        <p>“네가?” 줄리안이 코웃음을 치며 큰 키로 나를 위압하려는 듯 한 걸음 다가섰다. “감히 나랑 이 게임을 하겠다고? 저 안에 1만 달러가 들어 있어. 그거 챙기고 입 닥친 채 꺼져. 앞으로 나랑 눈이라도 마주치는 날엔 눈 깜짝할 새에 퇴학시켜 버릴 테니까. 여기서 끝이야.”</p>
+        <p class="inner-thought">자신이 늑대인 줄 아는군. 돈 몇 푼이면 도살장에서 걸어 나올 수 있을 거라 착각하고 있다.</p>
+        <p>나는 돈봉투를 쳐다보지도, 한 걸음 물러서지도 않았다. 그저 미소 지었다—늘 쓰던 따뜻하고 연습된 미소가 아닌, 차갑고 죽어 있으며 지극히 진짜인 미소를.</p>
+        <p>“10월 14일.” 내가 조용히 입을 열었다.</p>
+        <p>줄리안이 그 자리에 얼어붙었다.</p>
+        <p>“새벽 2시. 9번 국도.” 나는 매끄럽고 외과 의사의 메스처럼 정교한 어조로 말을 이었다. “넌 술에 취해 있었지. 그 애를 치고 그대로 달아났고. 윌리엄 해리슨은 교통 CCTV를 지워 준 대가로 네 토론부 기금을 바닥까지 빨아먹고 있어. 참고로 네 암호화 장부는 한심하기 짝이 없더군. 푸는 데 40분도 안 걸렸거든.”</p>
+        <p>줄리안의 얼굴에서 핏기가 싹 가셨다. 턱이 덜덜 떨렸지만, 그는 필사적으로 헛웃음을 짜냈다. “증거 없잖아! 네 말뿐이잖아, 이 미친 새끼야!”</p>
+        <p>“원본 장부가 내 손에 있어.” 나는 그의 코앞까지 다가가 속삭였다. “그리고 암호화된 서버에 예약 스크립트를 걸어 두었지. 내 심장이 멈추거나, 새벽 1시까지 기숙사 방에 돌아가 암호를 입력하지 않으면 해독된 장부 전 페이지, 모든 계좌 이체 내역, 그리고 뺑소니 현장의 정확한 좌표가 지역 경찰서와 학교 이사회, 네 아버지의 최대 정적들에게 일제히 전송될 거야.”</p>
+        <p>나는 고개를 살짝 기울이며 그의 자존심의 마지막 조각이 산산조각 나는 것을 지켜보았다. “줄리안, 지금 네가 나를 협박할 처지라고 생각해?”</p>
+        <p>그의 무릎이 정말로 꺾여 버렸다. 그는 나무 작업대에 기대어 주저앉았고, 현금 봉투가 흙바닥으로 굴러떨어졌다. 학교의 완벽한 왕은 순식간에 과호흡에 시달리며 벌벌 떠는 어린아이로 부서져 내렸다.</p>
+        <p>“제발.” 그가 흐느끼며 눈물을 쏟아 냈다. “제발, 브루스. 아버지가 날 죽일 거야. 뭐든 할게. 원하는 건 뭐든 줄게. 그냥 내가 뭘 해야 하는지 말해 줘.”</p>
+        <p class="inner-thought">드디어 나왔군. 완벽한 굴복.</p>
+        <p>“교장이 나를 보냈어.” 내가 차갑게 말했다. “크레센트를 위해 네 목에 목줄을 채우라고 하더군. 널 조직의 소유물로 만들라고.”</p>
+        <p>줄리안이 새로운 공포에 질린 눈으로 고개를 들었다.</p>
+        <p>“하지만 널 소유한 건 교장이 아니야.” 나는 그가 내 숨결을 느낄 만큼 가까이 몸을 숙였다. “나야. 넌 교장에게 돌아가서 크레센트에 충성하는 망가지고 순종적인 하수인 역할을 연기하게 될 거야. 하지만 네 진짜 충성은 오직 내게 바쳐야 해. 이제부터 내가 네 신이야, 줄리안. 알겠어?”</p>
+        <p>줄리안이 마른침을 삼키며 완전히 무너진 목소리로 답했다. “……알겠어.”</p>
+        <p class="inner-thought">드디어 내부에 내 사람을 심었다. 크레센트는 나를 자신들의 테이블로 초대했지만, 모든 패가 이미 내 손에 쥐어져 있다는 사실은 꿈에도 모르고 있다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter8" class="prev-btn" onclick="goTo('chapter8'); return false;">이전 화</a>
+            <a href="#chapter10" class="next-btn" onclick="goTo('chapter10'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter10" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제10장</span>
+            <h2 class="chapter-title">설계자의 혈통</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">권력이란 사람들이 너를 두려워하게 만드는 게 아니다. 너를 두려워하는 것이 그들 스스로의 선택이라고 믿게 만드는 것이다.</p>
+        <p>금요일 아침, 무겁게 흐린 하늘이 드리워져 있었다. 식당은 여느 때처럼 실없는 잡담 소리로 시끌벅적했다. 나는 구석 테이블에서 잭, 릴리와 함께 앉아 있었다. 잭은 다가올 축구 경기 이야기를 신나게 떠들어 댔고, 릴리는 조용히 앉아 내 어깨에 살짝 자신의 어깨를 기댔다.</p>
+        <p>“브루스, 오늘따라 말이 없네.” 릴리가 부드럽게 말하며 손가락으로 내 팔을 살며시 스쳤다. 순진하고도 잘못된 애정이 가득 담긴 눈빛이 나를 살폈다. “괜찮아?”</p>
+        <p>“그냥 좀 집중하고 있어서.” 나는 그녀가 좋아하는 따뜻하고 다정한 목소리로 톤을 낮추며 웃었다. “생각할 게 좀 많거든.”</p>
+        <p class="inner-thought">이 학교 전체의 조종실을 쥐고 있거든, 릴리. 그 정도 집중력은 필요하지.</p>
+        <p>갑자기 식당 안의 소음이 잦아들기 시작했다. 잭도 말을 하다 말고 입을 다물었다.</p>
+        <p>줄리안 밴스가 우리 테이블을 향해 걸어오고 있었다. 옷차림은 늘 그랬듯 티 없이 단정했지만, 그의 눈동자는 완전히 텅 비어 있었다. 줄리안이 우리 바로 앞에 멈춰 섰다. 식당 안의 모두가 커피를 쏟았던 일에 대해 드디어 잭에게 복수하려나 보다 하고 숨을 죽인 채 지켜보았다. 잭은 겁에 질려 의자 뒤로 몸을 잔뜩 움츠렸다.</p>
+        <p>줄리안은 잭을 보지 않았다. 나를 보았다.</p>
+        <p>천천히, 의도적인 동작으로 줄리안은 블레이저 안주머니에서 순금 만년필을 꺼냈다—전국 토론대회 우승 기념으로 아버지가 물려준 가보였다—그리고 그것을 내 점심 식판 위에 조용히 내려놓았다.</p>
+        <p>“이건 이제 필요 없을 것 같아.” 줄리안의 목소리에는 감정이 한 치도 남아 있지 않았다. “오늘 아침 토론부에서 사퇴했어. 아이비리그 조기 지원서도 전부 철회했고.” 그는 전교생이 지켜보는 앞에서 내게 경의를 표하듯 고개를 아주 미세하게 숙였다. “좋은 하루 보내, 브루스.”</p>
+        <p>그가 돌아서서 걸어 나갔다. 식당은 죽은 듯 고요해졌다. 잭은 턱이 바닥까지 떨어질 듯 입을 떡 벌렸다.</p>
+        <p>“방금 무슨 일이 벌어진 거야?” 잭이 어안이 벙벙한 채 속삭였다.</p>
+        <p>“글쎄, 나도 전혀 모르겠는데.” 나는 태연하게 거짓말을 하며 순금 만년필을 주머니에 슬쩍 집어넣었다.</p>
+        <p class="inner-thought">체크메이트.</p>
+        <p>정확히 자정, 나는 교장실로 들어섰다. 교장은 방금 봉인한 봉투 하나를 손에 든 채 창가에 서 있었다.</p>
+        <p>“오늘 밤 줄리안 밴스가 크레센트에 공식 충성 서약서를 제출했네.” 교장이 뒤도 돌아보지 않은 채 말했다. “정치적 야망을 포기하고, 우리가 배치하는 대로 따르는 백지상태가 되겠다고 자청했더군. 완전히 무너졌어.”</p>
+        <p>교장이 마침내 몸을 돌렸다. 그의 얼굴에 보기 드문 섬뜩한 미소가 걸려 있었다. “게다가 누가 자신을 설득했는지는 끝까지 입을 열지 않더군. 자네는 그 아이에게 단순히 목줄을 채운 게 아니야, 브루스. 속을 완전히 파내 버렸어. 진심으로 감탄했네.”</p>
+        <p>“요구하신 대로 했을 뿐입니다.” 내가 매끄럽게 대답했다.</p>
+        <p>“그래, 그랬지. 이제 보상을 받을 차례야.”</p>
+        <p>교장은 책상을 지나 구석에서 째깍거리는 거대한 괘종시계 쪽으로 걸어갔다. 조각된 마호가니 틀 뒤로 손을 뻗어 숨겨진 레버를 당기자, 육중한 책장이 삐걱거리는 소리를 내며 안쪽으로 열렸고, 축축하고 오래된 돌로 쌓아 올린 지하 나선형 계단이 모습을 드러냈다.</p>
+        <p class="inner-thought">토대 아래 파묻힌 비밀이라. 참으로 시적이군.</p>
+        <p>나는 그를 따라 얼음장처럼 차가운 어둠 속으로 내려갔다. 계단 끝에는 깜빡이는 가스등이 비추는 원형 지하 기록 보관소가 펼쳐져 있었다. 벽면은 수천 권의 가죽 장정 서류철로 가득 차 있었다. 어둠 속에 봉인된 한 세기 분량의 약점들이었다.</p>
+        <p>교장은 방 중앙의 받침대로 걸어갔다. 그 위에는 무거운 검은색 자물쇠 상자가 놓여 있었다. 그가 황동 열쇠로 상자를 열고 색이 바랜 가죽 일지 한 권과 은색 회중시계 하나를 꺼냈다.</p>
+        <p>“자네 부모님은 크레센트의 평범한 구성원이 아니었네, 브루스.” 교장이 물건들을 내게 건네며 조용히 말했다. “자네 어머니는 우리의 ‘대설계자’ 중 한 분이셨지. 정권을 무너뜨리는 전략을 직접 설계하신 분이야. 이 일지에는 어머니의 무삭제 현장 기록이 담겨 있네.”</p>
+        <p>나는 일지를 받아 들었다. 심장이 느리고 통제된 박동으로 뛰었다. <em>드디어. 진실이다.</em></p>
+        <p>은색 회중시계를 열었다. 안에는 미소 짓는 부모님의 사진이 들어 있었다. 하지만 사진 속에는 제3의 인물이 한 명 더 있었다. 두 사람 뒤에 서서 어머니의 어깨에 손을 올리고 있는 젊은 남자. 결코 착각할 수 없는 얼굴이었다.</p>
+        <p class="inner-thought">잠깐.</p>
+        <p>“어머니 눈을 꼭 닮았어, 엘리아스. 내가 늘 그렇게 말했잖아.”</p>
+        <p>보관소의 그림자 속에서 목소리가 울려 퍼졌다. 희미한 가스등 불빛 아래로 한 인물이 걸어 나오자 내 근육이 팽팽히 굳었고, 철저히 계산된 평정심이 찰나의 순간 흔들렸다.</p>
+        <p>몸에 딱 맞는 차콜색 정장을 입은 남자. 머리카락은 이제 완전히 은빛으로 변해 있었지만, 날카롭고 차가운 턱선은 12년 전과 단 한 치도 변하지 않았다.</p>
+        <p>“안녕, 브루스.” 삼촌이 미소 지었다. 내가 매일 거울 속에서 마주하는 것과 똑같은 차갑고, 공허하고, 계산적인 미소였다.</p>
+        <p>교장이 내 삼촌을 향해 정중히 고개를 숙였다.</p>
+        <p class="inner-thought">삼촌은 단순한 조직원이 아니다. 교장보다 훨씬 높은 직급이다.</p>
+        <p>“내가 널 버렸다고 생각했겠지.” 아서 삼촌이 부드럽게 말하며 내 쪽으로 걸어왔다. “하지만 무기는 고립 속에서 단련되는 법이야. 내가 사랑으로 널 키웠다면 넌 평범한 아이가 되었겠지. 네게 네 어머니의 자리를 물려받을 만한 어둠이 있는지 지켜봐야만 했어.”</p>
+        <p>삼촌은 내 손에 들린 일지를 내려다본 뒤, 다시 내 눈을 올려다보았다.</p>
+        <p>“가업에 온 걸 환영한다, 브루스. 자…… 이제 진짜로 네 부모님을 죽인 자들이 누구인지 알려 주지.”</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter9" class="prev-btn" onclick="goTo('chapter9'); return false;">이전 화</a>
+            <a href="#interlude" class="next-btn" onclick="goTo('interlude'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-interlude" class="page-view interlude-view" data-theme="interlude">
+    <div class="story-wrapper interlude-wrapper">
+        <div class="interlude-header">
+            <div class="alert-text">복호화 완료 // 9등급 기밀 문서</div>
+            <h2 class="interlude-title">막간: 마지막 기록</h2>
+        </div>
+        <div class="metadata">
+            날짜: 10월 18일. 14년 전.<br>작성자: 대설계자 [검열됨]<br>상태: 사고 현장에서 회수됨.
+        </div>
+        <div class="interlude-body">
+        <p>그들은 자신들이 대단히 영리하다고 믿는다. 체스판 위에서 움직이는 말들을 내가 보지 못할 거라 착각하고 있다.</p>
+        <p>지난 6개월 동안 나는 유럽 무역 블록의 붕괴를 설계해 왔다. 완벽한 조종의 걸작이었다. 하지만 크레센트 내부의 누군가가 탐욕을 부렸다. 시장을 붕괴시키는 데서 그치지 않고, 아예 집어삼키려 든 것이다. 그리고 이제, 내가 속한 조직이 나를 사냥하고 있다.</p>
+        <p>어젯밤 아서가 경고해 주었다. 내 친오빠가 서재의 어둠 속에 서서, 표결이 끝났다고 전해 주었다. 나는 ‘은퇴’하게 될 것이다. 고속도로에서 벌어지는 비극적인 교통사고로. 내 차에 조작해 둔 브레이크액 냄새가 벌써부터 코끝을 찌른다.</p>
+        <p>평범한 어머니였다면 공황에 빠졌을 것이다. 짐을 싸고 남편과 아이를 데려가 도망치려 했겠지. 하지만 나는 평범하지 않다. 나는 설계자다. 내가 도망치면 그들은 내 혈통을 완전히 지워 버리기 위해 평생 브루스를 뒤쫓을 것이다.</p>
+        <p>그러니 나는 도망치지 않겠다. 오늘 밤 남편과 나는 그 차에 탈 것이다. 폭풍 속으로 차를 몰아, 그대로 죽을 것이다.</p>
+        <p>아서와 거래를 마쳤다. 이 계획을 완수할 수 있다고 믿을 사람은 오빠뿐이다. 오빠가 브루스를 거둘 것이다. 슬픔에 잠긴 무심한 삼촌 노릇을 연기할 것이다. 그리고 괴물을 벼려 내도록 설계된 기숙학교에 내 아들을 버려둘 것이다.</p>
+        <p>그 일이 내 어린 아들에게 어떤 상처를 줄지 안다. 아이는 산산조각 날 것이다. 공감 능력도, 온기도, 순수함도 모두 뜯겨 나가겠지. 하지만 그것만이 아이가 살아남을 유일한 길이다. 이 세상은 늑대들이 지배한다. 내 아들이 양으로 살게 둘 수는 없다.</p>
+        <p>아서가 아이를 빚어낼 것이다. 가면을 쓰는 법을 가르칠 것이다. 그리고 때가 무르익으면, 아서가 내 아들에게 이 일지를 건네줄 것이다.</p>
+        <p>내 죽음에 표를 던진 자들에게 고한다. 내 브레이크 선을 끊으면 이긴 줄 알았겠지. 게임이 끝났다고 생각했겠지.</p>
+        <p>하지만 나는 단순히 생존만을 설계하지 않는다. 내가 설계하는 것은 <span class="highlight">복수</span>다.</p>
+        <p>그리고 내 복수의 이름은 바로 브루스다.</p>
+        </div>
+        <div class="interlude-nav">
+            <a href="#chapter10" class="interlude-prev-btn" onclick="goTo('chapter10'); return false;">돌아가기</a>
+            <a href="#chapter11" class="interlude-next-btn" onclick="goTo('chapter11'); return false;">제11장 개시</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter11" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제11장</span>
+            <h2 class="chapter-title">트로이의 목마</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">평범한 사람이라면 자신의 삶 전체가 거짓이었다는 사실을 깨달은 순간 무너져 내린다. 하지만 나는 단 한 번도 평범했던 적이 없다. 거짓이 산산조각 났을 때, 내 안에서 솟구친 것은 슬픔이 아니었다. 밖으로 터져 나오길 갈망하는 폭력적이고 숨 막히는 분노였다.</p>
+        <p>희미한 가스등이 켜진 보관소 안에서 나는 아서 삼촌의 차가운 눈을 노려보았다. 손에 들린 무거운 가죽 일지가 얼음 덩어리처럼 차갑게 느껴졌다.</p>
+        <p>“네 어머니를 죽인 건 라이벌 조직이 아니다, 브루스.” 아서의 목소리가 축축한 돌벽에 메아리쳤다. “경찰도 아니었지. 명령은 크레센트의 최고 평의회 내부에서 떨어졌다.”</p>
+        <p>그가 내 쪽으로 천천히 한 걸음 다가왔다. “하지만 그들이 어머니 차의 브레이크 선을 끊은 건 아니야. 그럴 필요가 없었으니까.”</p>
+        <p>나는 아서에게서 눈을 돌려, 어둠 속에 뒷짐을 진 채 묵묵히 서 있는 교장을 바라보았다.</p>
+        <p>“내가 브레이크를 끊었다.” 아서가 일말의 죄책감도 없는 표정으로 고백했다.</p>
+        <p class="inner-thought">찰나의 순간, 세상의 모든 소리가 완전히 멎었다.</p>
+        <p>12년 동안 갈고닦은 가면이 단순히 벗겨진 게 아니었다. 산산조각이 났다. 생각할 겨를도 없었다. 몸이 먼저 움직였다.</p>
+        <p>아서가 다음 숨을 들이마시기도 전에 나는 단숨에 거리를 좁혀 팔뚝으로 그의 목을 짓누른 채 돌벽에 거칠게 처박았다. 무거운 일지가 둔탁한 소리를 내며 바닥에 떨어졌다. 손가락이 그의 옷깃을 파고들었고, 귓가에서는 거센 맥박 소리가 포효했다.</p>
+        <p>“이유 하나만 대.” 내 안에서 그런 감정이 나올 줄조차 몰랐던 순수한 살의가 목소리를 떨리게 했다. “내가 당장 네 숨통을 끊어 놓지 말아야 할 이유, 딱 하나만 대.”</p>
+        <p>교장이 긴장하며 재킷 안으로 손을 뻗었지만, 아서가 헐떡이며 손을 들어 그를 막았다. 아서는 저항하지 않았다. 조금의 두려움도 없이 그저 내 눈을 똑바로 마주 볼 뿐이었다.</p>
+        <p>“네 어머니가…… 내게 그렇게 해 달라고 애원했기 때문이야.” 아서가 쉰 목소리로 간신히 내뱉었다.</p>
+        <p>나는 그대로 굳어 버렸고, 그의 목을 짓누르던 힘이 아주 미세하게 풀렸다.</p>
+        <p>“네 어머니는 단순히 시장을 조작한 게 아니야, 브루스.” 아서가 숨을 몰아쉬며 거칠게 말을 이었다. “최고 평의회가 실제로 꾸미고 있던 계획을 알아채고 말았지. 인위적인 전 세계적 붕괴. 세계 질서를 재편하기 위해 수백만 명을 굶겨 죽이려는 계획. 어머니는 그 작전의 디지털 킬스위치를 찾아내 암호화해 버렸어.”</p>
+        <p>아서가 손을 올려 내 손목을 조심스레 붙잡았다. “평의회가 그 사실을 눈치챘다. 너희 집으로 ‘심문관’ 팀을 급파했지. 크레센트의 심문관들이 무슨 짓을 하는지 아나, 브루스? 몇 주 동안 네 부모님을 살려 둔 채 고문하려 했어. 어머니가 복호화 키를 내놓을 때까지, 어머니 눈앞에서 네 산 가죽을 벗기려 했다고.”</p>
+        <p class="inner-thought">손아귀의 힘이 풀렸다. 끔찍하고도 숨 막히는 논리가 내 분노의 틈새로 스며들기 시작했다.</p>
+        <p>“심문관들이 도착하기 10분 전, 네 어머니가 내게 전화를 걸었다.” 아서가 나직하게 말했다. 그의 눈동자에도 마침내 오래된 비통함의 그림자가 스쳤다. “브레이크 선을 끊어서 고속도로에서 치명적인 사고를 위장해 달라고 했어. 킬스위치가 어머니와 함께 불타 없어졌다고 평의회를 믿게 만들 유일한 방법이었지. 네가 살아남을 유일한 길이었고.”</p>
+        <p>나는 천천히 그의 목에서 손을 떼고 한 걸음 물러섰다. 거친 숨을 몰아쉬며 내 두 손을 내려다보았다.</p>
+        <p class="inner-thought">그들은 나를 버린 게 아니었다. 나를 살리기 위해 스스로를 희생한 것이었다. 그리고 내가 어둠 속에 홀로 남겨질 것을 알면서도 죽음을 택했다.</p>
+        <p>내 안의 슬픔은 사라지지 않았지만, 형태가 바뀌었다. 진실이라는 거대한 압력 아래 짓눌린 비통함은 단단하고, 날카롭고, 철저히 치명적인 무언가로 압축되었다.</p>
+        <p>아서는 옷깃을 매만지며 내 눈동자 속에서 일어나는 변화를 지켜보았다. “사랑으로 널 키웠다면 넌 표적이 되었을 거다. 널 무기로 단련하기 위해 이 학교에 버려둔 거야. 평의회는 여전히 세상을 지배하고 있으니까. 그리고 어머니가 내게 남긴 마지막 명령은, 자신의 아들이 그놈들을 모조리 불태워 버릴 준비가 되도록 만들라는 것이었다.”</p>
+        <p>아서는 보관소의 천장을, 우리 머리 위 수백 피트 높이에 자리한 기숙사를 향해 손짓했다.</p>
+        <p>“네 어머니의 죽음에 찬성표를 던진 평의회 의원들…… 그들의 자식들이 바로 저 위 침대에서 자고 있네.” 교장이 마침내 불빛 아래로 걸어 나오며 입을 열었다. “밴스 상원의원. 해리슨 CEO. 스털링 대법원장. 그들은 후계자들을 길러 내기 위해 이곳으로 보내지.”</p>
+        <p>아서가 앞으로 나와 바닥의 일지를 주워 들더니, 그 위에 묵직한 은반지 하나를 올려놓았다. 단검이 초승달을 관통한 문양이 새겨져 있었다.</p>
+        <p>“줄리안 밴스는 그저 입학시험에 불과했어, 브루스.” 아서가 속삭였다. “완벽한 우등생을 무너뜨릴 수 있다는 걸 증명했지. 이제 그놈들을 전부 무너뜨려라. 최고 평의회 후계자들을 안에서부터 체계적으로 해체해 버려. 협박하고, 타락시켜. 마침내 그들의 부모가 제국을 물려줄 다음 세대를 돌아보았을 때, 그들 모두가 이미 네 소유물이 되어 있게 만들어.”</p>
+        <p class="inner-thought">나는 비극적인 과거의 피해자가 아니다. 나는 트로이의 목마다.</p>
+        <p>나는 아서를 바라보았다. 그의 논리는 이해했다. 하지만 그를 용서하는 일은 결코 없을 것이다. 그를 이용할 것이다. 그의 게임에 장단을 맞춰 줄 것이다. 하지만 평의회가 잿더미가 된 날, 삼촌 역시 자신의 죗값을 치르게 될 것이다.</p>
+        <p>나는 손을 뻗어 묵직한 은반지를 오른손에 끼웠다. 완벽하게 들어맞았다.</p>
+        <p>“다음은 누구지?” 차갑고, 죽어 있으며, 전쟁을 치를 준비가 끝난 목소리로 내가 물었다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#interlude" class="prev-btn" onclick="goTo('interlude'); return false;">이전 화</a>
+            <a href="#chapter12" class="next-btn" onclick="goTo('chapter12'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter12" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제12장</span>
+            <h2 class="chapter-title">거미줄</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">포식자가 부릴 수 있는 최고의 속임수는 어둠 속에 숨는 게 아니다. 환한 빛 한가운데 서서 자신이 먹잇감이라고 믿게 만드는 것이다.</p>
+        <p>오른손에 끼운 묵직한 은반지가 차갑게 느껴졌다. 아서가 지하 보관소를 가로질러 짙은 철제 파일 캐비닛의 자물쇠를 여는 동안, 나는 한순간도 그에게서 눈을 떼지 않았다.</p>
+        <p>“최고 평의회에는 다섯 자리가 있다.” 아서가 얇은 검은색 서류철을 꺼내며 말했다. “먼저 그들의 눈을 멀게 하는 것부터 시작한다. 그들의 눈과 귀, 그리고 후계자들을 제거하는 거야. 네 어머니에게 심문관을 보내자는 결정타 표를 던진 자부터 시작하지.”</p>
+        <p>그가 우리 사이의 받침대 위로 파일을 던졌다.</p>
+        <p>“스털링 대법원장.” 아서가 건조하게 말했다. “편집증적이고 명석하며, 누구도 건드릴 수 없는 자지. 하지만 다른 의원들과 마찬가지로, 그 역시 입단 의식을 치르게 하기 위해 자신의 혈통을 이곳에 보냈다. 그 자의 딸이 가장 큰 약점이자, 네 첫 번째 공식 표적이다.”</p>
+        <p>나는 검은 폴더를 열었다. 그 안에서 나를 마주 보고 있는 것은 선명한 고해상도 감시 사진 한 장이었다.</p>
+        <p>심장이 완전히 멎었다.</p>
+        <p>사진 속 소녀는 부드러운 눈매, 순한 이목구비, 그리고 헐렁한 카디건을 입고 있었다.</p>
+        <p>릴리였다.</p>
+        <p>“릴리안 스털링.” 아서는 내 폐를 마비시킨 충격은 전혀 눈치채지 못한 채 말을 이었다. “지극히 영리하고 철저히 무자비한 아이다. 깊은 위장 상태로 움직이고 있지. 아버지가 학생들 사이의 위협 요소를 감시하라는 임무를 맡겼을 것으로 보고 있다.”</p>
+        <p class="inner-thought">릴리.</p>
+        <p>지난 3년의 기억이 머릿속에서 격렬하게 되감겼다. 내 팔을 살며시 스치던 손길. 눈동자에 담겨 있던 조용한 동경. 순진하기 짝이 없던 소소한 대화들.</p>
+        <p class="inner-thought">“나 목요일마다 학생 행정실에서 일하잖아. 지난주에 줄리안이 해리슨 선생님과 다투는 걸 봤거든……”</p>
+        <p>끔찍한 진실이 제자리를 찾아 맞물리는 순간, 뒷목에 식은땀이 흘렀다. 릴리는 줄리안의 다급함을 그저 ‘우연히’ 눈치챈 게 아니었다. 순진하게 내 손에 줄리안을 무너뜨릴 열쇠를 건네준 것도 아니었다. 그녀는 나를 무기로 쓴 것이다. 줄리안을 위협으로 판단하고, 그를 제거할 방아쇠를 내가 당기도록 조종한 것이다.</p>
+        <p>나는 양 떼로 가득한 학교를 주무르는 흑막인 줄로만 알았다. 매일 점심시간마다 내 바로 옆자리에 최상위 포식자가 앉아 있었다는 사실은 꿈에도 모른 채.</p>
+        <p>“저 아이는 네 정체를 모른다.” 아서가 계속 말했다. “저 아이 눈에 넌 그저 쓸모 있는 바보일 뿐이야. 릴리에게 가까이 다가가라, 브루스. 약점을 찾아내. 그리고 부숴 버려.”</p>
+        <p>나는 폴더를 덮고 혈관 속으로 다시 얼음을 밀어 넣었다. “끝난 거나 다름없어.”</p>
+        <div class="scene-divider"></div>
+        <p>다음 날 아침, 도서관은 대부분 비어 있었다. 아침 햇살이 스테인드글라스 창을 통과해 쏟아지며 공중에 춤추는 먼지 입자들을 비추었다.</p>
+        <p>릴리는 구석 테이블에 앉아 두꺼운 교과서를 읽고 있었다. 완벽하고 여린 순수함을 그려 낸 한 폭의 그림 같았다.</p>
+        <p>나는 걸어가 그녀의 맞은편에 앉았다. 웃지 않았다. 그녀가 익숙해하던 다정하고 매력적인 가면도 쓰지 않았다. 그저 그녀를 똑바로 응시했다.</p>
+        <p>그녀가 고개를 들었고, 부드럽고 반가운 미소가 입가에 번졌다. “좋은 아침, 브루스. 오늘따라 눈빛이 날카롭네. 잠은 잘 잤어?”</p>
+        <p>“줄리안 밴스가 토론부에서 사퇴했어.” 나는 감정을 완전히 지운 평탄한 목소리로 조용히 말했다. “아이비리그 지원서도 전부 철회했고. 하루아침에 인생 전체가 무너져 내렸지.”</p>
+        <p>릴리가 눈을 깜빡이더니, 완벽하게 연출된 연민으로 두 눈을 동그랗게 떴다. “세상에, 정말? 너무 끔찍하다. 대체 무슨 일이 있었던 걸까?”</p>
+        <p>“정확히 무슨 일이 있었는지, 넌 이미 알고 있을 텐데. 릴리안.”</p>
+        <p>도서관의 공기가 순식간에 얼어붙은 듯했다.</p>
+        <p>릴리의 움직임이 멎었다. 숨결이 느려졌다. 그녀의 눈동자에서 따뜻하고 순진한 빛이 흔적도 없이 사라졌고, 그 자리는 내 것과 똑같이 어둡고 계산적인 심연으로 채워졌다.</p>
+        <p>천천히, 의도적인 동작으로 그녀가 교과서를 덮었다. 그리고 몸을 앞으로 기울여 완벽하게 손질된 두 손 위에 턱을 괴었다. 서늘하고 면도날처럼 예리한 미소가 그녀의 얼굴에 새겨졌다.</p>
+        <p>“글쎄.” 릴리가 한 옥타브 낮아진, 매끄럽고 독이 서린 나긋한 목소리로 속삭였다. “네가 마침내 눈을 뜨는 데 얼마나 걸릴지 궁금하던 참이었거든.”</p>
+        <p>그녀의 시선이 내 오른손으로 내려가, 내가 막 손에 넣은 은반지 위에 머물렀다.</p>
+        <p>“멋진 반지네, 브루스.” 그녀가 부드럽게 미소 지었다. “아니면…… 네 진짜 이름으로 불러 줄까?”</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter11" class="prev-btn" onclick="goTo('chapter11'); return false;">이전 화</a>
+            <a href="#chapter13" class="next-btn" onclick="goTo('chapter13'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter13" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제13장</span>
+            <h2 class="chapter-title">상호 확증 파괴</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">두 마리의 포식자가 마침내 변장을 벗어던졌을 때 내려앉는 특유의 정적이 있다. 그것은 평온이 아니다. 자동차가 정면으로 충돌하기 직전의 찰나와 같은 정적이다.</p>
+        <p>도서관에는 우리 둘뿐이었다. 밖에서는 굵은 빗줄기가 스테인드글라스 창을 사납게 때리기 시작했고, 실내는 깊고 멍든 듯한 회색빛으로 가라앉았다.</p>
+        <p>나는 릴리 맞은편에 앉아 있었다. 웃지도, 눈빛을 누그러뜨리지도 않았다. 평소 깊숙이 가두어 두던 공허하고 계산적인 죽은 눈빛을 그대로 수면 위로 끌어올려 그녀를 응시했다.</p>
+        <p>릴리는 눈 하나 깜짝하지 않았다. 천천히, 의도적으로 교과서를 덮었다. 내가 3년 동안 알고 지내던 상냥하고 여린 소녀는 연기처럼 순식간에 증발해 버렸다. 자세도, 부드러움도, 조용한 동경도—모두 사라졌다.</p>
+        <p>그녀는 의자 등받이에 기대어 팔짱을 낀 채, 내 안의 어둠을 그대로 비추는 심연 같은 눈으로 나를 바라보았다.</p>
+        <p>“공감하는 척할 때 고개를 살짝 기울이는 버릇.” 릴리의 목소리에서 부드럽고 나긋하던 어조가 완전히 사라졌다. 매끄럽고 평탄하며, 외과용 메스처럼 차가웠다. “잭을 향해 가짜 미소를 지을 때 왼쪽 눈가에 잡히는 미세한 주름. 선생님이 갑자기 부를 때 호흡을 통제하는 방식까지. 난 네 가면 하나하나를 전부 기록해 두었어, 브루스.”</p>
+        <p class="inner-thought">그냥 지켜본 게 아니었군. 나를 해부하고 있었다.</p>
+        <p>“네가 줄리안 밴스를 조종했다고 생각해?” 그녀가 면도날처럼 얇은 미소를 띠며 말을 이었다. “내가 슬쩍 밀어 준 거야. 줄리안이 토론부 기금을 횡령하고 있다는 걸 알고 있었고, 실마리만 던져 주면 네가 신 행세를 하려 들 만큼 오만한 놈이라는 것도 알고 있었거든. 넌 흑막이 아니었어, 브루스. 내 지문을 남기고 싶지 않아서 사용한 흉기였을 뿐이지.”</p>
+        <p class="inner-thought">내가 초라하게 느끼길 원하는군. 그저 자신의 체스판 위에 놓인 졸에 불과했다는 걸 깨닫게 하려는 속셈이다.</p>
+        <p>나는 몸을 앞으로 숙여 어두운 참나무 테이블 위에 팔꿈치를 얹었다.</p>
+        <p>“내 미세 표정을 외우는 데 3년이나 쏟았군, 릴리안.” 빗소리에 겨우 묻히지 않을 만큼 낮은 목소리로 내가 속삭였다. “그건 감시가 아니야. 집착이지.”</p>
+        <p>그녀의 턱이 굳었다. 아주 1밀리미터만큼. <em>명중.</em></p>
+        <p>“네가 모든 실을 쥐고 흔드는 것처럼 말하더군.” 나는 그녀의 어깨에 갑작스레 들어간 미세한 경직을 포착하며 말을 이었다. “하지만 네 아버지—스털링 대법원장이 내가 대설계자의 아들이라는 걸 진짜로 알았다면, 난 벌써 죽었을 거야. 아버지가 널 시켜 날 이용하라고 한 게 아니지.”</p>
+        <p>나는 주머니에서 줄리안에게 빼앗은 순금 만년필을 꺼내 우리 사이의 테이블 위에 조용히 내려놓았다.</p>
+        <p>“넌 독단적으로 움직이고 있어.” 나는 깨달음이 그녀의 얼굴을 스치는 것을 지켜보며 나직이 추론을 내렸다. “크레센트를 위해 줄리안을 제거한 게 아니야. 네가 내부 서버에 숨겨 둔 무언가에 줄리안이 너무 가까워졌기 때문에 없앤 거지. 네가 거미인 줄 알아, 릴리? 너도 최고 평의회의 거미줄에 걸린 또 한 마리의 파리일 뿐이야. 네가 독자적으로 줄을 치고 있다는 걸 아버지가 눈치챌까 봐 두려워하고 있는 거지.”</p>
+        <p>도서관에 죽은 듯한 침묵이 내려앉았다. 우리 사이의 공기가 숨 막힐 만큼 무거워졌다. 나는 방금 그녀의 심리적 갑옷을 뚫고 들어가 목덜미에 칼을 들이댔다.</p>
+        <p>숨 막히는 10초 동안, 릴리는 그저 나를 노려보았다. 그녀의 검은 눈동자 속 독기는 절대적이었다. 하지만 그 아래에서 하얗게 타오르는 또 다른 감정이 있었다. <em>경의.</em></p>
+        <p>서서히 그녀의 날카로운 미소가 돌아왔다. 그녀가 테이블 너머로 손을 뻗어 순금 만년필을 집어 들며, 완벽하게 손질된 손가락으로 내 손등을 스쳤다. 그 접촉이 팔을 타고 차가운 전율을 쏘아 올렸다.</p>
+        <p>“상호 확증 파괴라.” 릴리가 만년필을 카디건 주머니에 찔러 넣으며 중얼거렸다.</p>
+        <p>“영원히 무너지지 않는 유일한 토대지.” 내가 대답했다.</p>
+        <p>“내게는 학교 암호화 네트워크의 접근 코드가 있어.” 그녀가 섬뜩하리만큼 강렬한 자력을 뿜는 눈빛으로 나를 고정한 채 속삭였다. “네게는 어머니의 무삭제 일지가 있고.”</p>
+        <p>“합병이군.” 내가 말했다.</p>
+        <p>“충돌이지.” 그녀가 정정했다. “오래된 예배당으로 나와. 오늘 밤, 새벽 3시. 일지를 가져와. 만약 네가 내게 거짓말을 하고 있다면, 브루스, 단순히 퇴학시키는 걸로 끝내지 않을 거야. 네 혈통 자체를 지구상에서 지워 버릴 테니까.”</p>
+        <p>사서가 서가 통로를 지나가자 그녀는 자리에서 일어섰고, 상냥하고 여린 가면이 눈 깜짝할 새에 다시 얼굴 위로 씌워졌다. 그녀는 내게 부드럽고 순진하게 손을 흔들어 보인 뒤 복도로 걸어 나갔다.</p>
+        <p>나는 어둠 속에 홀로 오랫동안 앉아 있었다. 내부 협력자를 얻었다. 하지만 맥박이 갈비뼈를 거세게 두드리고 있었다. 나는 지금 악마와 체스를 두고 있었다. 그리고 태어나 처음으로, 이 방에서 가장 영리한 괴물이 정말 나인지 확신할 수 없었다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter12" class="prev-btn" onclick="goTo('chapter12'); return false;">이전 화</a>
+            <a href="#chapter14" class="next-btn" onclick="goTo('chapter14'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter14" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제14장</span>
+            <h2 class="chapter-title">자정의 서약</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">굶주린 늑대 두 마리를 우리 안에 가두면 곧바로 무리를 이루지 않는다. 서로를 맴돌며 이빨을 드러낸 채, 누가 먼저 눈을 깜빡일지 지켜볼 뿐이다.</p>
+        <p>교내의 낡은 예배당은 수십 년 전 학교가 방치한 채 버려둔 고딕 양식의 폐허였다. 천둥소리가 금 간 스테인드글라스 창을 뒤흔들었고, 슬레이트 지붕을 때리는 폭우는 수천 개의 다급한 발소리처럼 울려 퍼졌다.</p>
+        <p>새벽 3시 정각, 나는 무거운 참나무 문을 밀고 들어섰다.</p>
+        <p>번개가 번쩍이며 폐허가 된 성소 안을 비추었다. 릴리는 이미 그곳에 와서 부서진 대리석 제단 끝에 무심하게 걸터앉아 있었다. 헐렁한 카디건 대신 매끈한 검은색 트렌치코트를 걸친 채였다. 그녀의 옆에는 은빛 노트북이 빛나고 있었고, 두꺼운 케이블 하나가 바닥 마룻바닥의 노출된 단자함으로 곧장 이어져 있었다.</p>
+        <p>“시간 맞춰 왔네.” 그녀가 부르자, 예배당의 울림이 그녀의 나긋한 목소리를 섬뜩한 메아리로 바꾸어 놓았다.</p>
+        <p>“마감 시간 가지고 장난치지 않아.” 나는 중앙 통로를 걸어 들어가 제단에서 열 걸음 떨어진 곳에 멈춰 선 뒤, 재킷 안쪽에서 어머니의 가죽 일지를 꺼냈다. “네트워크 우회 권한은 가져왔어?”</p>
+        <p>릴리가 노트북을 가볍게 두드렸다. “9등급 관리자 권한이야. 교장이 우리에 대해 기록한 모든 금융 거래, 암시장 뇌물 내역, 심리 평가서까지 전부 볼 수 있어.”</p>
+        <p>그녀가 제단에서 뛰어내려 내 쪽으로 걸어와, 팔이 닿을 듯 말 듯한 거리에 멈춰 섰다. “일지 내놔, 브루스.”</p>
+        <p>“노트북부터, 릴리안.”</p>
+        <p>우리는 서로를 노려보았다. 두 사람 사이의 공기가 정전기로 윙윙 울리는 듯했다. 어느 쪽도 먼저 양보하는 데 익숙하지 않았다. 하지만 이 거래가 성사되려면 누군가는 찰나의 순간이라도 경계를 풀어야 했다.</p>
+        <p>나는 일지를 던졌다. 그녀가 물 흐르듯 가슴으로 받아 내는 바로 그 숨결에, 노트북을 나무 장의자 위로 미끄러뜨려 내 쪽으로 보냈다.</p>
+        <p>나는 화면을 열었다. 암호화된 코드들이 어지럽게 스크롤되다가 검열 표시가 가득한 디렉터리로 멈춰 섰다. 삼촌의 통신 기록을 검색하려던 찰나, 날카롭게 숨을 들이마시는 소리가 나를 멈춰 세웠다.</p>
+        <p>“42페이지.” 릴리가 속삭였다.</p>
+        <p>고개를 들었다. 그녀는 다음 번갯불에 얼굴이 비친 채 어머니의 필체를 응시하고 있었다. 그녀의 손이 정말로 떨리고 있었다. 도서관에서의 차갑고 누구도 범접할 수 없던 포식자는 사라지고, 전혀 다른 존재가 그 자리에 서 있었다.</p>
+        <p>“무슨 내용이야?” 내가 목소리를 낮추어 물었다.</p>
+        <p>“입단 의식.” 릴리가 거친 숨을 내쉬며 바랜 잉크 위를 미친 듯이 훑었다. “아버지는 이 학교를 졸업하면 크레센트 하부 조직의 자리가 보장된다고 했어. 정식 입단식이라고 말했단 말이야.”</p>
+        <p>그녀가 고개를 들었다. 속이 완전히 비어 버린 얼굴이었다. “네 어머니의 기록…… 입단 의식의 진짜 설계도가 적혀 있어. 이건 의식이 아니야, 브루스.”</p>
+        <p>나는 노트북을 내버려 두고 한 걸음 다가갔다. “대체 뭔데?”</p>
+        <p>“도태야.” 릴리가 소름 끼치도록 순수한 분노에 목소리를 떨며 속삭였다. “최고 평의회는 50명의 새 조직원을 원하지 않아. 딱 다섯 명만 원해. 후계자들은 졸업하지 못해. 기말고사…… 캠퍼스를 봉쇄하고 통신을 끊은 뒤, 가장 강한 자들만 살아남을 때까지 서로를 제거하게 만든다고.”</p>
+        <p>예배당 안에 숨 막히는 침묵이 내려앉았고, 밖에서 쏟아지는 거센 빗소리만이 그 정적을 갈랐다.</p>
+        <p>나는 노트북 화면으로 눈을 돌려, 다가올 졸업반에 대한 교장의 예상 사상자 보고서를 재빨리 띄웠다.</p>
+        <p class="inner-thought">허용 가능 손실 추정치: 45명. 준비된 은폐 시나리오: 대규모 참사 / 화학 물질 유출.</p>
+        <p>릴리의 아버지, 스털링 대법원장은 제국을 물려줄 후계자로 키우기 위해 딸을 이곳에 보낸 게 아니었다. 검투사 경기장에 던져 넣은 것이었다. 살아남을 만큼 잔혹하지 못하다면, 혈통의 순수성을 지키기 위해 친딸이 죽어 나가는 것도 기꺼이 방관할 작정이었다.</p>
+        <p>릴리가 날카롭고 숨 막히는 웃음을 터뜨리더니, 뺨 위로 흐르려던 눈물 한 방울을 떨어지기도 전에 닦아 냈다. 나약함은 찰나에 사라졌고, 그 자리는 내 영혼 속 어둠을 완벽하게 닮은 깊고 파멸적인 증오로 순식간에 채워졌다.</p>
+        <p>“날 피 흘리며 죽게 내버려 둘 작정이었군.” 그녀가 텅 빈 예배당을 향해 속삭였다. 그녀가 다시 나를 바라보았다. 검은 불꽃처럼 타오르는 눈동자였다. “괴물을 원해? 좋아.”</p>
+        <p>그녀가 단숨에 거리를 좁혀 내 재킷 깃을 움켜쥐고 끌어내렸다. 두 사람이 같은 차가운 공기를 들이마실 만큼 가까워졌다. 바닐라와 빗물 냄새가 아찔하게 감겨 들었다.</p>
+        <p>“크레센트를 잿더미로 만들고 싶다고 했지, 브루스?” 그녀가 내 턱선에 입술이 스칠 듯한 거리에서 낮게 으르렁거렸다. “평의회를 갈기갈기 찢어 놓고 싶다고? 나도 끼겠어. 하지만 단순히 죽이는 걸로 끝내진 않을 거야. 그들이 쌓아 올린 모든 걸 빼앗고, 목을 치기 전에 우리가 그들의 왕관을 쓰는 꼴을 두 눈으로 똑똑히 지켜보게 만들 거야.”</p>
+        <p>나는 그녀의 눈을 내려다보았다. 평생을 어둠 속에서 철저히 혼자 살아왔다. 태어나 처음으로, 나와 똑같은 그림자 속에 살고 있는 누군가를 마주 보고 있었다.</p>
+        <p>주머니에서 줄리안 밴스에게 빼앗은 순금 만년필을 꺼내 펜촉을 드러냈다. 그녀에게서 시선을 떼지 않은 채, 날카로운 금촉으로 내 왼손바닥을 그어 선명하고 붉은 핏줄기를 내었다.</p>
+        <p>나는 그녀에게 만년필을 내밀었다.</p>
+        <p>릴리는 망설이지 않았다. 펜을 받아 들고 눈도 깜빡이지 않은 채 나를 응시하며 자신의 손바닥을 날카롭게 그었다.</p>
+        <p>피가 흐르는 내 손을 내밀자, 그녀가 자신의 손바닥을 맞대어 왔다. 손가락이 얽히고, 차가운 예배당 공기 속에서 우리의 피가 섞였다. 이 방에서 가장 치명적인 존재가 바로 자신들이라는 걸 깨달은 두 사이코패스의 섬뜩하고 전율 어린 결속이었다.</p>
+        <p>“자정의 서약이야.” 내가 속삭였다. “우리 사이에 비밀은 없다. 그들에게 자비는 없다.”</p>
+        <p>“자비는 없어.” 릴리가 내 손을 더욱 세게 움켜쥐며 화답했다.</p>
+        <p>거미와 늑대가 방금, 세상을 향해 전쟁을 선포했다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter13" class="prev-btn" onclick="goTo('chapter13'); return false;">이전 화</a>
+            <a href="#chapter15" class="next-btn" onclick="goTo('chapter15'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter15" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제15장</span>
+            <h2 class="chapter-title">강철 덫</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">피의 서약이 안겨 준 아드레날린은 결국 식기 마련이지만, 편집증은 결코 사라지지 않는다. 거미를 침대로 들인 순간부터 잠 따위는 잘 수 없다. 그저 어둠 속에 깨어 누워, 놈이 거미줄을 칠지 아니면 내 목덜미에 독니를 박을지 지켜볼 뿐이다.</p>
+        <p>새벽 4시. 빗줄기는 여전히 교정을 거세게 두드리고 있었다.</p>
+        <p>나는 내 기숙사로 돌아가지 않았다. 대신 비에 젖어 미끄러운 동관의 석조 외벽을 타고 올라, 오래된 담쟁이덩굴을 움켜쥔 채 우등생 기숙사 3층 발코니에 다다랐다. 유리창에 손을 대기도 전에, 무거운 창문의 걸쇠가 소리 없이 풀리며 안쪽으로 열렸다.</p>
+        <p>어둠 속에 서 있는 릴리의 실루엣이 노트북의 희미한 불빛에 드러났다.</p>
+        <p>“벽을 탈 때 왼발에 무게를 싣는 버릇이 있네.” 그녀가 비켜서며 속삭였다. “고쳐야 해. 리듬이 읽히기 쉬우니까.”</p>
+        <p>“명심할게.” 나는 재킷에 맺힌 차가운 빗물을 털어 내며 중얼거렸다.</p>
+        <p>그녀의 방을 둘러보았다. 다른 누구의 눈에도 이곳은 완벽한 우등생의 티 없고 정결한 안식처처럼 보였을 것이다. 하지만 릴리는 거대한 앤티크 거울 앞으로 걸어가 틀 아래 숨겨진 걸쇠를 눌렀다. 숨겨진 경첩이 돌아가며 거울이 열렸고, 수백 장의 감시 사진과 금융 서류, 붉은 실로 뒤덮인 거대한 코르크 보드가 모습을 드러냈다.</p>
+        <p>그녀가 감시해 온 건 줄리안만이 아니었다. 캠퍼스 안의 모든 후계자를 추적하고 있었다.</p>
+        <p>내 시선이 보드 한가운데에 꽂힌 내 사진에 멈추었다.</p>
+        <p>“꽤 바쁘게 지냈군.” 어두운 조소가 내 입가에 걸렸다.</p>
+        <p>“예상치 못한 변수는 딱 질색이거든.” 릴리가 내 쪽으로 걸어왔다. 책상에서 작은 검은색 구급상자를 꺼내며 침대 끝에 앉으라고 손짓했다. “그리고 어설픈 일 처리도 싫어해. 손 이리 줘.”</p>
+        <p>나는 왼손을 내밀었다. 예배당에서 대충 감아 둔 붕대는 이미 피로 흥건히 젖어 있었다.</p>
+        <p>릴리가 내 옆에 앉았고, 그녀의 무릎이 내 무릎에 스쳤다. 숨 막히고 전류가 흐르는 듯한 거리감이었다. 그녀는 철저히 냉정하고 정교한 손놀림으로 피 묻은 거즈를 풀어냈다. 깊은 상처를 보고도 눈 하나 깜짝하지 않은 채, 상처 위로 소독약을 부었다.</p>
+        <p>알코올이 지옥의 불길처럼 타올랐지만 나는 신음 소리 하나 내지 않았다. 그저 그녀의 눈동자만 바라보았다.</p>
+        <p>“이 계획을 실행하면, 브루스.” 릴리가 내 손바닥을 꿰매기 위해 바늘에 실을 꿰며 시선을 고정한 채 속삭였다. “다시는 돌아올 수 없는 선을 넘게 돼. 이제 단순히 평판만 망가뜨리는 게 아니야. 사람을 죽이게 될 거야.”</p>
+        <p>그녀가 첫 바늘을 팽팽하게 당겼다. 날카로운 통증이 팔을 타고 치솟았지만, 내 손목을 지그시 누르는 그녀의 차갑고 부드러운 손가락 때문에 내 맥박은 전혀 다른 이유로 거세게 뛰었다.</p>
+        <p>“내 영혼은 삼촌이 날 이 학교에 던져 놓은 날 이미 저주받았어.” 나는 그녀의 귓가 몇 인치 앞까지 몸을 기울이며 조용히 말했다. “너는 어때, 릴리안?”</p>
+        <p>릴리가 고개를 들어 내 눈을 마주 보았다. 똑같이 아름답고 파멸적인 증오가 그녀의 검은 눈동자에서 타올랐다.</p>
+        <p>“아버지가 내가 피 흘리는 꼴을 기꺼이 지켜보려 했다는 걸 깨달은 날, 이미 팔아넘겼지.” 그녀가 숨결처럼 내뱉었다.</p>
+        <p>그녀는 마지막 매듭을 묶고 남은 실을 이로 끊어 냈다. 그 입술이 내 손바닥 가장자리를 스쳤다. 우리 사이의 긴장감은 날카롭고 묵직한 물리적 무게로 내려앉았다.</p>
+        <p>하지만 내가 남은 거리를 채우려던 바로 그 순간, 방 안의 불이 툭 꺼져 버렸다.</p>
+        <p>갑작스러운 어둠과 함께 마룻바닥을 뒤흔드는 육중하고 기계적인 <em>쿵</em> 소리가 울렸다.</p>
+        <p>릴리가 벌떡 일어나 창가로 달려갔다. “폭풍 때문에 전력망이 끊긴 건가—”</p>
+        <p>“아니.” 휴대폰 화면을 내려다보던 내 피가 차갑게 식었다. “신호가 없어. 전파를 차단하고 있어.”</p>
+        <p>창밖 지붕선에서 서로 맞물리는 두꺼운 강철판들이 굉음을 내며 내려와 유리창을 덮고 발코니를 완전히 봉쇄해 버렸다. 자석식 잠금장치가 날카로운 <em>철컥</em> 소리와 함께 맞물렸다.</p>
+        <p>나는 방문으로 달려가 손잡이를 돌렸다. 잠겨 있었다. 벽면의 디지털 키패드는 완전히 꺼져 있었다.</p>
+        <p>갇혔다.</p>
+        <p>릴리의 책상 위 숨겨진 작은 스피커에서 치직거리는 잡음이 터져 나왔다. 곧 교장의 목소리가 방 안으로 울려 퍼졌다. 차갑고, 나직하며, 소름 끼치도록 친밀한 목소리였다.</p>
+        <p class="inner-thought">“상위 1퍼센트 여러분, 좋은 아침이네.” 교장이 매끄럽게 말했다. “알다시피 나머지 전교생은 어제 개교기념 주간 휴가를 맞아 모두 귀가했지. 지금 캠퍼스는 우등생 동에 남아 있는 자네들을 제외하면 완전히 비어 있네. 자네들은 ‘리더십 서밋’ 때문에 남았다고 들었을 테지.”</p>
+        <p>릴리가 스피커를 노려보며 창백하게 굳어 갔다. 이 덫은 학교 전체를 위한 게 아니었다. 영예로운 보상이라는 탈을 쓴 채, 오직 후계자들만을 노리고 쳐 놓은 덫이었다.</p>
+        <p class="inner-thought">“일정이 앞당겨졌네.” 교장의 목소리가 이어졌다. “최고 평의회는 다섯 명의 후계자를 원한다. 현재 이 건물 안에 갇힌 인원은 총 40명. 자네들에게 주어진 협상 시간은 48시간이다. 서른다섯 개의 심장 박동이 멈추는 순간, 문은 열릴 것이다. 자, 입단 의식을 시작하지.”</p>
+        <p>인터컴이 뚝 끊어졌다.</p>
+        <p>도태는 비밀 의식 따위가 아니었다. 잔혹하고 폐쇄된 현실이었다. 그리고 그들은 방금 무장하고 극도로 영리한 사이코패스들로 가득 찬 건물을 어둠 속에 가두어 버렸다.</p>
+        <p>나는 천천히 릴리 쪽으로 고개를 돌렸다. 비상등의 희미한 붉은 불빛 아래 내 오른손의 은반지가 번뜩였다.</p>
+        <p>게임이 바뀐 정도가 아니었다. 체스판 자체가 완전히 봉쇄되었다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter14" class="prev-btn" onclick="goTo('chapter14'); return false;">이전 화</a>
+            <a href="#chapter16" class="next-btn" onclick="goTo('chapter16'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter16" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제16장</span>
+            <h2 class="chapter-title">첫 피</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">서류 위에서 한 인간을 파멸시키는 것과, 두 손 아래에서 그의 맥박이 멎어 가는 감각을 직접 느끼는 것은 완전히 다른 차원의 일이다.</p>
+        <p>교장의 목소리가 잦아들자 숨 막히는 정적이 뒤따랐다. 이윽고 릴리의 방문에 달린 디지털 잠금장치가 선명하고 차가운 초록빛으로 빛났다.</p>
+        <p class="inner-thought">철컥.</p>
+        <p>문이 열렸다. 우리를 방 안에 가두려는 게 아니었다. 우리의 문을 열어젖힌 것이다.</p>
+        <p>나는 릴리를 보았다. 그녀는 당황하지 않았다. 검은 동공이 완전히 확장된 채 머릿속으로 우등생 동 전체의 구조를 그려 내고 있었다. 그녀가 옷장으로 걸어가 티 없이 정돈된 캐시미어 스웨터 줄을 밀어내더니 벽면의 비밀 패널을 뜯어냈다.</p>
+        <p>그 안에서 묵직한 무광 검정 사냥용 나이프 두 자루를 꺼내 들었다.</p>
+        <p>“대법원장의 딸이라는 거, 기억하지?” 그녀가 그중 한 자루를 내게 던지며 속삭였다. 나는 가죽 손잡이를 낚아챘다. 완벽한 무게 중심, 뼈를 부술 만큼 묵직하고 거짓을 베어 낼 만큼 날카로운 칼이었다.</p>
+        <p>“건물 안에 마흔 명. 서른다섯 명이 죽어야 해.” 칼을 고쳐 잡으며 내가 섬뜩할 정도로 침착하게 말했다. “지금 이 순간, 문밖 복도에서는 서른여덟 명의 사이코패스들이 똑같은 계산을 하고 있겠지. 무리를 지을 거야. 가장 약해 보이는 먹잇감부터 사냥하겠지.”</p>
+        <p>“이 건물 다른 애들 눈에 난 행정실에서 일하는 조용하고 연약한 여자애야.” 릴리가 내 옆으로 다가서며 검은 머리카락을 단단하고 가차 없이 묶어 올렸다. “가장 쉬운 먹잇감이라고 생각해서 내 방부터 노릴 거야.”</p>
+        <p>“오라고 해.” 내가 속삭였다.</p>
+        <p>우리는 육중한 나무 문 양옆에 자리를 잡았다. 복도에서 스며든 붉은 비상등 불빛이 방 안으로 번졌다. 숨 막히는 10초 동안, 들리는 소리라곤 우리를 가둔 강철 셔터를 사납게 두드리는 빗소리뿐이었다.</p>
+        <p>바로 그때, 소리가 들렸다.</p>
+        <p>발소리. 무겁고, 다급하며, 애써 소리를 죽이려는 걸음. 발소리가 릴리의 방문 바로 앞에서 멈췄다.</p>
+        <p>나는 숨을 멈추고 용수철처럼 근육을 감아 올렸다. 오존 냄새, 꿰맨 내 손바닥의 피 냄새, 그리고 옆에 선 릴리에게서 풍기는 희미한 바닐라 향이 코끝을 스쳤다. 말은 필요 없었다. 우리는 소름 끼치도록 완벽한 호흡으로 움직였다.</p>
+        <p>문이 경첩에서 뜯겨 나갈 듯 거칠게 걷어차이며 열렸다.</p>
+        <p>어둠의 그림자가 방 안으로 뛰어들었다. IT 억만장자의 오만한 아들 프레스턴이었다. 묵직한 철제 소화기를 공성추처럼 휘두르며, 릴리가 겁에 질려 웅크리고 있을 거라 생각한 침대를 향해 미친 듯이 내리치고 있었다.</p>
+        <p>놈은 우리를 보지도 못했다.</p>
+        <p>사각지대에서 튀어나온 릴리가 칼자루 끝으로 프레스턴의 오금을 정확히 내리찍었다. 놈이 켁켁거리며 무릎을 꿇었고, 철제 소화기가 마룻바닥 위로 요란하게 굴러떨어졌다.</p>
+        <p>비명을 지르기도 전에 나는 놈의 머리채를 움켜쥐어 고개를 뒤로 젖히고, 얼음처럼 차가운 사냥용 나이프의 날을 경동맥에 바짝 들이댔다.</p>
+        <p>프레스턴이 얼어붙었다. 나를 올려다보는 두 눈이 순수하고 날것 그대로의 공포로 커졌다. 겁먹은 여자아이를 기대했을 놈 앞에, 죽은 듯 텅 빈 눈을 한 괴물이 내려다보고 있었다.</p>
+        <p>“브루스?” 프레스턴이 걷잡을 수 없이 떨리는 목소리로 겨우 쥐어짰다. “제발…… 제발, 밖에서 애들이 사람을 죽이고 있어. 줄리안이 사냥패를 꾸려서 1층을 휩쓸고 다닌다고. 난 그냥 숨을 데를 찾고 있었을 뿐이야—”</p>
+        <p>“철제 몽둥이를 들고 남의 방문을 경첩째 부수고 들어왔잖아, 프레스턴.” 나는 칼날을 딱 1밀리미터 더 눌렀다. 선홍빛 핏방울 하나가 그의 목을 타고 흘러내렸다. “숨으러 온 게 아니야. 다섯 자리 중 하나를 차지하려고 만만한 먹잇감을 찾으러 온 거지.”</p>
+        <p>“아니야! 맹세할게—”</p>
+        <p>나는 고개를 들어 릴리를 보았다. 그녀의 눈은 위협을 재단하는 듯 차갑게 식어 있었다. 그녀가 아주 미세하게 고개를 한 번 끄덕였다.</p>
+        <p class="inner-thought">자비는 없다.</p>
+        <p>나는 망설이지 않았다. 눈을 감지도 않았다. 매끄럽고 외과적인 단 한 번의 움직임으로 그의 목을 그었다.</p>
+        <p>뒤따른 정적은 귀가 먹먹할 지경이었다. 나는 프레스턴의 시신을 바닥에 천천히 내려놓았다. 따뜻하고 영원히 지워지지 않을 무언가가 내 두 손을 적셨다. 누군가의 몰락을 설계한 적은 있었다. 자존심을 산산조각 낸 적도 있었다. 하지만 궁극의 선을 넘은 건 이번이 처음이었다.</p>
+        <p>피에 젖은 내 두 손을 내려다보았다. 죄책감이 들 거라 예상했다. 구역질이 날 거라 생각했다.</p>
+        <p>하지만 대설계자의 피가 혈관 속에서 요동치는 동안, 내가 느낀 유일한 감각은…… 비로소 깨어났다는 확신뿐이었다.</p>
+        <p>릴리가 시신을 넘어 다가와 피 묻지 않은 깨끗한 두 손으로 내 얼굴을 부드럽게 감쌌다. 엄지손가락으로 내 광대뼈를 가만히 쓸며 내 시선을 위로 끌어올렸다.</p>
+        <p>“나랑 함께할 거지?” 그녀가 폭력 속에 나를 단단히 붙들어 매듯 내 눈을 깊이 들여다보며 속삭였다.</p>
+        <p>“함께해.” 가슴속에서 울려 퍼지는 절대적인 진실과 함께 내가 숨결처럼 답했다.</p>
+        <p>“좋아.” 릴리의 입가에 어둡고 매혹적인 미소가 번졌다. 그녀는 내 얼굴에서 손을 떼고 바닥에 떨어진 무거운 철제 소화기를 집어 들었다. “줄리안 밴스가 자기가 1층을 장악했다고 착각하고 있거든. 이제 이 학교의 진짜 주인이 누군지 보여 줄 시간이야.”</p>
+        <p>우리는 방을 나서 핏빛 비상등이 물든 복도로 발을 내디뎠다. 사냥이 공식적으로 시작되었다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter15" class="prev-btn" onclick="goTo('chapter15'); return false;">이전 화</a>
+            <a href="#chapter17" class="next-btn" onclick="goTo('chapter17'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter17" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제17장</span>
+            <h2 class="chapter-title">공포의 설계</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">공포는 폭력의 부산물이 아니다. 완전히 별개의 무기다. 육체를 부수면 인간은 한 번 죽는다. 하지만 정신을 부수면, 칼날이 닿기도 전에 천 번을 죽는다.</p>
+        <p>중앙 계단은 지옥으로 내려가는 통로 같았다. 비상 발전기가 가동되며 콘크리트 복도를 강렬한 네온 레드 점멸등으로 물들였고, 붉은 섬광이 칠흑 같은 어둠을 거칠게 갈랐다. 빛이 번쩍일 때마다 세상은 끔찍하고 끊겨 보이는 한 장의 프레임으로 얼어붙었다.</p>
+        <p>릴리와 나는 완벽한 침묵 속에서 움직였다. 그녀가 무거운 철제 소화기를 등에 멘 채 사냥용 나이프를 역수로 쥐고 앞장섰다. 나는 그림자처럼 그녀의 뒤를 따랐고, 비상등의 선명한 진홍빛이 내 칼날 위에서 번뜩였다.</p>
+        <p>우리는 1층 중앙 아트리움이 내려다보이는 중층 난간에 도착했다.</p>
+        <p>아래층에서는 학살이 잠시 멈추고 나름의 질서를 갖추고 있었다. 대리석 바닥 한가운데 선 줄리안 밴스의 양옆으로 조정부 소속의 덩치 큰 상급생 세 명이 포진해 있었다. 부러진 탁자 다리, 부엌칼, 묵직한 황동 촛대로 무장한 채였다. 그들의 발치에는 미처 숨지 못한 2학년 학생의 미동 없는 시신이 누워 있었다.</p>
+        <p>줄리안은 피가 튄 단정한 교복 차림으로 바닥을 서성이고 있었다. 며칠 전 내가 그의 눈 속에 심어 놓았던 공허함은 사라지고, 자신이 최상위 포식자임을 증명하려 발버둥 치는 궁지에 몰린 짐승의 광기 어린 흥분이 그 자리를 채우고 있었다.</p>
+        <p>“다음은 도서관을 쓸어버려!” 줄리안이 아드레날린에 갈라진 목소리로 소리쳤다. “우리 무리에 충성하지 않는 놈들은 전부 처리해! 출구를 장악하는 자가 권력을 쥐는 거야!”</p>
+        <p>나는 화려한 석조 난간 뒤에 웅크린 채 릴리를 보았다. 붉은 네온 불빛이 그녀의 날카로운 옆선을 훑었다. 그녀는 줄리안을 보고 있지 않았다. 줄리안의 머리 바로 위에 매달린 거대한 앤티크 샹들리에와, 우리가 있는 중층 벽면에 고정된 노출형 도르래 장치를 보고 있었다.</p>
+        <p>천천히, 소름 끼치는 미소가 그녀의 입가에 퍼졌다.</p>
+        <p>말은 한 마디도 필요 없었다. 나는 칠흑 같은 어둠 속으로 미끄러져 유령처럼 외벽을 타고 이동해 육중한 철제 도르래 앞에 섰다. 톱니바퀴는 굵은 강철 핀 하나로 고정되어 있었다.</p>
+        <p>릴리를 돌아보았다. 그녀는 소화기를 내려 안전핀을 뽑은 뒤, 발코니 난간 너머로 내밀었다.</p>
+        <p class="inner-thought">셋. 둘. 하나.</p>
+        <p>릴리가 무거운 강철 실린더를 떨어뜨렸다. 20피트 아래로 곤두박질친 소화기가 줄리안 무리에서 몇 걸음 떨어진 대리석 바닥에 처박혔다. 충격으로 압력 밸브가 깨져 나갔다. 귀청을 찢는 치익 소리와 함께 거대하고 시야를 가리는 하얀 화학 거품 구름이 아트리움 전체로 폭발하듯 퍼져 나가며 줄리안과 그의 패거리를 순식간에 삼켜 버렸다.</p>
+        <p>“이게 대체 뭐야?!” 조정부원 하나가 격렬히 기침하며 비명을 질렀다. 강렬한 붉은 점멸등이 연기를 방향 감각마저 잃게 만드는 악몽으로 바꿔 놓았다.</p>
+        <p>나는 도르래에서 강철 핀을 뽑아 버렸다.</p>
+        <p>끔찍한 금속성 비명이 아트리움에 울려 퍼지며 거대한 크리스털 샹들리에가 천장에서 자유낙하했다. 폭탄 같은 충격음과 함께 대리석 바닥을 강타한 순간 바닥 전체가 격렬히 흔들렸고, 수천 개의 면도날 같은 유리 파편이 화학 연기 속으로 쏟아져 내렸다.</p>
+        <p>조정부원 둘은 비명조차 지르지 못한 채 그 자리에서 압사했다.</p>
+        <p>“대열 갖춰! 대열 갖추라고!” 줄리안이 안개 속을 향해 황동 촛대를 마구 휘두르며 날카롭게 외쳤다.</p>
+        <p>릴리와 나는 중앙 계단을 내려와 연기 속으로 걸어 들어갔다.</p>
+        <p>세 번째 조정부원이 따가운 눈을 비비고 숨을 헐떡이며 하얀 안개 밖으로 비틀거리며 튀어나왔다. 릴리가 물 흐르듯 그의 앞을 가로막았다. 놈이 엉성하게 몽둥이를 휘둘렀지만, 그녀는 그 둔한 궤적 아래로 가볍게 몸을 숙여 품 안으로 파고든 뒤 칼자루 끝으로 놈의 명치를 가차 없이 꽂아 넣었다. 놈이 숨을 들이마시지 못해 허리를 꺾는 순간, 내가 뒤로 다가가 칼자루의 무거운 끝부분으로 뒤통수를 내리찍었다.</p>
+        <p>놈이 돌덩이처럼 쓰러졌다.</p>
+        <p>연기가 서서히 옅어지며 강렬한 붉은 빛 사이로 나른하게 흩어졌다.</p>
+        <p>줄리안은 샹들리에 잔해에서 뒷걸음질 치며 거칠게 숨을 몰아쉬고, 텅 빈 아트리움 사방을 미친 듯이 둘러보았다. 그의 무리는 사라졌다. 그의 권력은 환상에 불과했다.</p>
+        <p>릴리와 내가 완벽한 호흡으로 안개 속에서 걸어 나왔다. 부서진 크리스털 조각 위를 밟는 부츠 소리가 나직하게 울렸다.</p>
+        <p>줄리안이 얼어붙었다. 광기 어린 기세는 순식간에 증발했고, 며칠 전 식당에서 보았던 차갑고 몸을 마비시키는 공포가 다시 그의 눈을 채웠다.</p>
+        <p>“릴리안?” 줄리안이 우리 둘을 번갈아 보며 말을 더듬었다. 내 손에서 뚝뚝 떨어지는 피를 내려다보았다. “브루스? 너희…… 너희는 그냥…….”</p>
+        <p>“청소부?” 내가 한 걸음 다가가며 나직하게 말을 이었다. 네온 레드 빛이 내 칼날에 번뜩였다. “아니, 줄리안. 우리는 설계자야.”</p>
+        <p>“네가 날 망쳤어.” 마침내 모든 진실을 깨닫고 이성이 완전히 무너져 내린 줄리안이 거대한 돌기둥에 등을 부딪히며 속삭였다. “크레센트가 아니었어. 너였어. 처음부터 네가 다 꾸민 거였어.”</p>
+        <p>“설계도는 내가 그렸지.” 나는 어떤 공감도 남지 않은 죽은 목소리로 말했다. “하지만 네 관은 네 손으로 직접 짠 거야. 이제 그 안에 누울 시간이고.”</p>
+        <p>줄리안이 절박하고 짐승 같은 비명을 지르며 양손으로 무거운 황동 촛대를 치켜들고 내게 달려들었다.</p>
+        <p>망가진 소년의 느리고 한심한 일격이었다.</p>
+        <p>나는 가볍게 옆으로 몸을 비켜 궤적을 피한 뒤 팔뚝으로 그의 손목을 쳐냈다. 릴리가 사각에서 파고들어 그의 오금을 걷어찼다. 줄리안이 대리석 바닥에 무릎을 꿇자, 나는 그의 옷깃을 움켜쥐어 돌기둥에 거칠게 처박았다.</p>
+        <p>기둥에 그를 고정한 채, 미친 듯이 뛰는 그의 목덜미 맥박 위에 칼날을 갖다 대었다.</p>
+        <p>줄리안은 이제 처참하게 무너져 흐느끼고 있었다. “제발. 너희한테 충성할게. 원하는 건 뭐든 할게.”</p>
+        <p>릴리가 내 옆으로 다가섰다. 그녀는 곤충을 관찰하는 과학자처럼 차갑고 무심한 호기심으로 그를 내려다보았다.</p>
+        <p>“우린 충성 따윈 원하지 않아, 줄리안.” 릴리의 나긋하고 독기 어린 속삭임이 폐허가 된 아트리움에 울려 퍼졌다. “우리가 원하는 건 관객이야.”</p>
+        <p>그녀가 나를 보았다. 우리 사이의 결속이 어둡고 전율 어린 확신으로 울렸다.</p>
+        <p>나는 칼날을 밀어 넣었다.</p>
+        <p>줄리안의 몸이 기둥을 타고 대리석 바닥으로 미끄러져 내리게 두었다. 릴리가 손을 뻗어 피 묻은 내 손을 잡았고, 엄지손가락으로 꿰맨 내 손바닥의 흉터를 천천히 쓸었다. 우리는 깜빡이는 붉은 불빛 아래, 첫 번째 무리의 잔해 한가운데 나란히 서서 나머지 후계자들이 계단을 내려와 어둠의 진짜 주인을 확인하러 오기를 기다렸다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter16" class="prev-btn" onclick="goTo('chapter16'); return false;">이전 화</a>
+            <a href="#chapter18" class="next-btn" onclick="goTo('chapter18'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter18" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제18장</span>
+            <h2 class="chapter-title">황동 와이어</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">오만함은 총성보다도 요란한 경보음이다. 우리는 가장 시끄러운 말을 제거했다는 이유만으로 체스판을 정복했다고 착각했다. 진짜 포식자들은 청소부들이 서로 지쳐 쓰러질 때까지 기다린 뒤에야 사냥에 합류한다는 사실을 잊고 있었다.</p>
+        <p>줄리안의 피가 여전히 대리석 바닥 위로 고이고 있었다. 무거운 화학 거품이 마침내 가라앉아 가며 강렬하게 점멸하는 네온 레드 비상등 아래 모습을 드러냈다.</p>
+        <p>섬뜩하면서도 짜릿한 찰나의 순간, 중앙 아트리움은 완전히 우리의 것이었다.</p>
+        <p>바로 그때, 선명한 에메랄드빛 직선 하나가 붉은 섬광을 가르고 들어와 릴리의 가슴 한가운데에 빛나는 점을 찍었다.</p>
+        <p>머리가 계산을 끝내기도 전에 본능이 먼저 움직였다. 나는 어깨로 릴리를 거칠게 들이받아 돌기둥 뒤로 쓰러뜨렸고, 바로 그 찰나 소음기가 달린 총성이 어둠 속으로 낮게 속삭였다.</p>
+        <p>대구경 탄환이 방금 전까지 그녀의 심장이 있던 자리의 대리석을 산산조각 내며 날카로운 돌 파편을 우리 위로 쏟아 부었다.</p>
+        <p>“움직임 포착! 2층 발코니다!” 나는 그녀를 기둥 밑으로 끌어내리며 낮게 외쳤다.</p>
+        <p>돌기둥 너머로 시선을 슬쩍 던졌다. 깜빡이는 붉은 불빛을 등지고 2층 난간 위에 완벽한 실루엣으로 서 있는 건 발레리안 쌍둥이였다. 그들의 어머니는 최고 평의회의 주력 방산 계약자였다. 줄리안이 탁자 다리와 부엌칼이나 모으고 있는 동안, 발레리안 쌍둥이는 지난 3년 동안 소음기가 장착된 전술 권총을 부품 단위로 분해해 기숙사로 몰래 밀반입해 온 것이다.</p>
+        <p>그들에게는 총만 있는 게 아니었다. 고지대를 점령했고, 피도 눈물도 없는 냉혈한들이었다.</p>
+        <p>또 한 번의 억제된 <em>파열음</em>. 탄환이 내 재킷 소매를 찢고 지나가며 이두박근을 스쳤다. 갑자기 타오르는 듯한 작열감이 우리의 유한한 생명을 잔인하게 일깨웠다. 우리는 영리했고 잔혹했다. 하지만 사냥용 나이프로 구리 피복 납탄을 막아 낼 수는 없다.</p>
+        <p>“여긴 못 버텨!” 귀청을 울리는 기계적 경보음 너머로 릴리가 소리쳤다. 그녀가 찢어진 소매 사이로 빠르게 번지는 피를 보았다. 봉쇄가 시작된 이후 처음으로 그녀의 눈동자에 진짜 공황이 스쳤다. “브루스, 맞았잖아!”</p>
+        <p>“스친 것뿐이야.” 왼팔 근육이 불타는 듯한 역겨운 열기로 경직되는 것을 참으며 내가 거짓말했다. “도서관 뒤쪽 정비 해치. 아트리움을 가로지르기만 하면 증기 터널로 내려갈 수 있어.”</p>
+        <p>“개활지가 20야드야.” 릴리가 팽팽히 긴장된 목소리로 계산했다. “못 건너가.”</p>
+        <p>“우릴 못 보게 만들면 가능해.”</p>
+        <p>나는 죽은 조정부원의 허리춤에서 무거운 황동 손전등을 떼어 냈다. 불은 켜지 않았다. 대신 릴리와 눈을 맞췄다.</p>
+        <p>“신호하면 뛰어.”</p>
+        <p>나는 무거운 황동 손전등을 아트리움 바닥 저편으로 힘껏 집어 던졌다. 손전등이 반대편 벽면에 요란하게 부딪혔다. 초록색 레이저가 즉각 소리를 쫓아 꺾였고, 소음 총탄 두 발이 손전등이 떨어진 자리의 석고벽을 박살 냈다.</p>
+        <p>“지금이야!”</p>
+        <p>우리는 엄폐물에서 뛰쳐나갔다. 후계자답게가 아니라 짐승처럼 달렸다. 초록색 레이저가 우리를 쫓아 연기 속을 미친 듯이 갈랐다. 탄환 하나가 내 부츠 굽을 스쳤고, 또 한 발이 도서관 유리문을 산산조각 낸 바로 그 순간, 우리는 온몸을 던져 칠흑 같은 서고 안으로 굴러 들어갔다.</p>
+        <p>왼팔이 찢어질 듯 비명을 지르는 가운데 무거운 철제 잠금장치를 닫아걸었다. 릴리는 망설이지 않았다. 그녀가 육중한 철제 책장의 가장자리를 붙잡아 당겼고, 내가 오른어깨로 힘껏 밀어붙이자 3톤에 달하는 책과 강철 덩어리가 문 앞으로 무너지며 출입구를 완전히 봉쇄했다.</p>
+        <p>우리는 어둠 속으로 뒷걸음질 쳐, 안쪽 서가 뒤에 숨겨진 좁고 폐쇄적인 정비 통로 안으로 미끄러져 들어갔다.</p>
+        <p>얼음처럼 차가운 철제 배관에 등을 기댄 채 주저앉자 거친 숨이 몰아쉬어졌다. 아드레날린이 빠져나가면서 차갑고 떨리는 충격이 밀려왔다. 왼팔은 완전히 쓸 수 없었고, 환기구 LED의 희미한 불빛 아래 검게 보이는 따뜻하고 미끈거리는 피로 뒤덮여 있었다.</p>
+        <p>릴리가 비좁은 통로 안 내 앞에 무릎을 꿇었다. 숨 쉴 공간조차 겨우 남을 만큼 좁았다. 숨 막히는 어둠 속에서 우리는 가슴을 맞댈 듯 밀착해 있었다.</p>
+        <p>“보여 줘.” 그녀가 떨리는 목소리로 명령하며 내 찢어진 소매 천을 뜯어냈다.</p>
+        <p>탄환이 이두박근을 가로지르며 깊고 흉한 상처를 파 놓았다. 릴리가 낮게 욕설을 내뱉고는 즉각 트렌치코트를 벗어던진 뒤, 자신의 블라우스 자락을 길게 찢어 냈다.</p>
+        <p>“가만히 있어.” 그녀가 떨리는 손으로 내 팔에 임시 지혈대를 단단히 감으며 명령했다.</p>
+        <p>“당황하는 법이…… 없다고 하지 않았나, 릴리안.” 통증에 시야 가장자리가 흐려지는 가운데 내가 헐떡이며 말했다.</p>
+        <p>“당황 안 해.” 그녀가 천을 아플 만큼 세게 조여 매며 쏘아붙였다. 하지만 그녀가 고개를 들어 나를 올려다본 순간, 차가운 사이코패스의 가면은 완전히 벗겨져 있었다. 그녀의 검은 눈동자는 크게 열린 채 섬뜩할 만큼 절박한 나약함으로 가득 차 있었다. 그녀가 피 묻은 두 손바닥을 내 가슴 위에 가만히 얹으며 갈비뼈 아래서 거세게 뛰는 내 심장 박동을 느꼈다.</p>
+        <p>“죽으면 안 돼, 브루스.” 그녀가 격렬히 속삭이며 남은 거리를 지우고 내 쇄골에 이마를 무겁게 기댔다. “나한테 전쟁을 약속했잖아. 이 지옥 같은 곳에 날 혼자 두고 떠날 순 없어.”</p>
+        <p>나는 그녀를 내려다보았다. 우리는 괴물이었다. 눈 하나 깜짝하지 않고 방금 네 사람을 도살했다. 하지만 얼어붙을 듯 차갑고 칠흑 같은 이 통로에 갇혀 피 흘리며 화력에 밀린 지금, 유일하게 현실로 느껴지는 건 내 셔츠를 절박하게 움켜쥔 그녀의 손길뿐이었다.</p>
+        <p>나는 성한 오른손을 들어 그녀의 검은 머리카락에 손가락을 얽은 뒤, 그녀의 시선을 다시 내게로 끌어올렸다.</p>
+        <p>“어디도 안 가.” 엄지손가락으로 그녀의 뺨에 묻은 먼지와 피를 닦아 내며 내가 숨결처럼 말했다. “저놈들은 총이 있고 고지대를 점령했지. 하지만 이 건물의 구조는 몰라.”</p>
+        <p>릴리의 호흡이 서서히 가라앉았다. 섬뜩하면서도 매혹적인 지성이 깎아 놓은 다이아몬드처럼 단단하게 그녀의 눈동자로 돌아왔다.</p>
+        <p>“증기 배출구.” 어둠 속에서 내 입술에 스칠 듯 가까이 그녀가 속삭였다. “발레리안 쌍둥이는 지금 고압 보일러 주배관 바로 위에 서 있어.”</p>
+        <p>“탄도학으로 놀아 보겠다는 거지.” 통증 속에서도 차갑고 무자비한 미소가 내 입가에 걸렸다. “열역학이 어떤 건지 직접 보여 주자고.”</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter17" class="prev-btn" onclick="goTo('chapter17'); return false;">이전 화</a>
+            <a href="#chapter19" class="next-btn" onclick="goTo('chapter19'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter19" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제19장</span>
+            <h2 class="chapter-title">입맞춤의 열역학</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">어둠 속에서는 더 이상 두 사람이 아니다. 하나의 유기체가 된다—하나의 폐, 하나의 심장, 단 하나의 치명적인 의지.</p>
+        <p>정비 통로는 녹슨 배관과 쉬익거리는 증기로 가득한 무덤 같았지만, 우리에게 허락된 유일한 안식처였다. 머리 위 금속 격자 너머로, 발레리안 쌍둥이가 중층 바닥을 오가는 소리가 들렸다. 이미 승리를 확신한 사냥꾼들의 무겁고 자신만만한 발걸음이 <em>쿵, 쿵</em> 규칙적으로 울렸다.</p>
+        <p>“보일러 개방 밸브는 왼쪽으로 6피트 떨어져 있어.” 증기가 새어 나오는 날카로운 소음 사이로 릴리가 겨우 들릴 만큼 작게 속삭였다. 그녀는 내 몸에 바짝 밀착해 있었고, 내 가슴에 맞닿은 그녀의 불규칙한 심장 박동이 고스란히 전해졌다. 그녀의 손은 여전히 지혈대의 마지막 매듭을 묶고 있었다. 완전한 어둠 속에서도 가볍고 정확한 손길이었다.</p>
+        <p>“주 밸브를 돌리면 고압 과열 증기가 저 층 전체로 쏟아져 나올 거야.” 내가 그녀의 턱선을 손끝으로 쓸며 나직이 중얼거렸다. 숨 막히는 밀착이었다—깨끗하고 차가운 그녀의 살냄새가 피비린내, 기계 기름 냄새와 뒤섞여 정신을 아찔하게 만들었다.</p>
+        <p>릴리가 동작을 멈췄다. 내 이두박근 위에서 손가락이 멎더니 천천히 고개를 들었다. 먼 비상등의 희미한 붉은 섬광 속에서 그녀의 눈동자는 끝을 알 수 없이 깊었고, 생존과는 전혀 상관없는 굶주림을 담은 채 나를 탐색하고 있었다.</p>
+        <p>“그 자리에서 증발해 버리겠네.” 그녀가 숨결처럼 내뱉었다.</p>
+        <p>“탄도학으로 장난을 쳤잖아.” 내 목소리가 낮고 위험한 울림으로 가라앉았다. “열기의 대가가 어떤 건지 배워야지.”</p>
+        <p>몸을 움직이자 다친 팔이 욱신거렸지만 상관없었다. 내가 고개를 숙인 순간, 바깥의 전쟁도, 총성도, 밤새 이어진 학살도 모두 사라졌다. 그녀는 기다리지 않았다. 고개를 살짝 기울여, 구리와 철의 맛이 감도는 절박하고 거친 힘으로 내 입술에 부딪혀 왔다.</p>
+        <p>부드럽고 낭만적인 입맞춤이 아니었다. 충돌이었다. 우리를 지워 버리려는 세상 한가운데서 서로의 존재를 각인하는 선언이었다. 그녀의 두 손이 내 목덜미를 타고 올라와 머리카락을 움켜쥐고, 우리 사이에 공기 한 점 남지 않을 때까지 나를 끌어당겼다.</p>
+        <p>입술이 떨어졌을 때, 우리는 둘 다 숨을 헐떡이며 어둠 속에서 서로의 눈을 붙든 채 움직이지 못했다. 우리를 규정하던 사이코패스 같은 냉기는 여전히 거기 있었지만, 이제는 녹아내린 쇳물처럼 뜨겁게 끓어오르며 서로를 향한 격렬한 갈망으로 타오르고 있었다.</p>
+        <p>“이게 끝나면.” 그녀가 엄지손가락으로 내 입꼬리를 쓸며 속삭였다. “저 층을 완전히 정리하는 거야. 생존자는 없어.”</p>
+        <p>“동의해.” 내가 답했다.</p>
+        <p>나는 팔을 뻗어 기름때로 미끈거리는 보일러 주배관의 거대한 철제 밸브 휠을 움켜쥐었다. 망설이지 않고 오른팔에 남은 모든 힘을 쏟아부어 밀어붙였다. 금속이 비명을 지르며 돌아갔고, 수십 년 묵은 녹이 주황빛 가루처럼 쏟아져 내렸다.</p>
+        <p class="inner-thought">철컹.</p>
+        <p>머리 위 마룻바닥이 신음 소리를 냈다. 이윽고 귀청을 찢는 거대한 굉음이 아트리움을 갈랐다—바닥 격자 사이로 과열 증기가 폭발하듯 뿜어져 나오는 소리였다.</p>
+        <p>위쪽에서 쌍둥이의 비명이 터져 나왔다. 총에 맞은 인간의 비명이 아니었다. 고압의 열파가 덮치는 순간 터져 나온 원초적이고 창자가 뒤틀리는 듯한 고통의 절규였다. 그들의 발밑 바닥이 단순히 떨리는 것을 넘어 휘어지기 시작했다.</p>
+        <p>증기 방출의 압력을 버틸 수 없었다. 몇 분 전 샹들리에가 떨어지며 약해진 중층 마룻바닥이 그대로 부러져 나갔다. 통로 안에 웅크린 채 격자 사이로 내려다보자 바닥 전체가 무너져 내렸다. 발레리안 쌍둥이는 아래쪽 연기 속으로 추락했고, 소음 권총이 바닥을 미끄러져 내 손 바로 옆 격자 틈으로 날아들었다.</p>
+        <p>나는 쇠살 사이로 손을 뻗어 총을 낚아챘다.</p>
+        <p>뒤따른 정적은 완벽했다. 규칙적으로 떨어지는 물방울 소리와 보일러의 꺼져 가는 쉬익 소리뿐이었다. 우리는 꼬박 1분을 숨죽인 채 귀를 기울였다. 아무 소리도 들리지 않았다.</p>
+        <p>릴리를 보았다. 그녀는 이미 격자를 밀어젖히고 잔해가 널브러진 중층으로 기어 올라가고 있었다. 그녀가 뒤돌아 나를 내려다보았다. 헝클어진 머리카락, 찢어진 블라우스, 그리고 절대적이고 섬뜩한 포식자의 우아함이 서린 얼굴이었다.</p>
+        <p>“총.” 그녀가 손을 내밀며 말했다.</p>
+        <p>내가 총을 건네주자 그녀는 약실과 탄창을 확인했다—가득 차 있었다.</p>
+        <p>“죽었어, 브루스.” 그녀가 아래쪽 잔해를 내려다보며 말했다. “이제 도서관, 행정동, 중앙 무기고까지 전부 활짝 열렸다는 뜻이야. 남은 시간은 42시간.”</p>
+        <p>그녀가 다시 내 앞으로 걸어와 내 가슴을 따라 손을 내리더니, 피가 배어 나온 팔의 붕대 위에서 손가락을 멈추었다. 그리고 애무처럼 느껴지는 낮은 속삭임으로 내게 몸을 기울였다.</p>
+        <p>“또 피가 나네.” 걱정과 어둡고 뒤틀린 자부심이 뒤섞인 검은 눈빛으로 그녀가 중얼거렸다. “하지만 넌 이 건물에서 가장 치명적인 존재야. 가서 체스판을 끝내 버리자.”</p>
+        <p>나는 그녀의 손을 잡았다. 우리는 걷지 않았다. 무장하고 피 흘린 채, 마침내 이 학교를 집어삼킬 준비를 마치고 핏빛 복도로 사냥감을 쫓는 짐승처럼 걸어 나갔다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter18" class="prev-btn" onclick="goTo('chapter18'); return false;">이전 화</a>
+            <a href="#chapter20" class="next-btn" onclick="goTo('chapter20'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter20" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제20장</span>
+            <h2 class="chapter-title">침묵의 복도</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">이 학교의 구조 안에서는 벽에도 귀가 있고 바닥에도 압력 센서가 깔려 있다. 모든 발걸음이 도박이고, 모든 그림자가 잠재적인 무덤이다. 하지만 우리는 더 이상 단순히 건물 안을 걷고 있는 게 아니었다. 마침내 부수는 법을 깨달은 하나의 시스템 속을 걷고 있었다.</p>
+        <p>행정동은 핏빛 아수라장이던 아트리움과는 극명하게 달랐다. 고요하고, 무균실처럼 차가웠으며, 흔들림 없는 백색 조명 아래 놓여 있었다. 우리는 이 학교의 두뇌인 서버실의 육중한 강화문 앞에 도착했다.</p>
+        <p>“5분만 줘.” 릴리가 속삭이며 스캐너에 출입 카드를 긁었다. 문이 쉭 소리를 내며 열렸다.</p>
+        <p>안으로 들어서자 릴리의 손가락이 인터페이스 위를 날아다니듯 움직였다. “접속했어. 학생 명단을 빼내는 중인데…… 브루스, 여기 다른 게 있어. <em>‘컨틴전시(비상 대책)’</em>라는 하위 폴더야. 애초에 후계자가 될 예정이 아니었던 학생들 명단이야. 최고 평의회를 안에서부터 무너뜨릴 ‘변수’로 이곳에 데려온 아이들.”</p>
+        <p>내가 고개를 돌리며 턱을 굳혔다. “변수? 우리 같은?”</p>
+        <p>“너 같은.” 그녀가 정정했다. 목소리에서 냉정한 분석가의 날이 사라졌다. 그녀는 빛나는 화면에서 몸을 돌려, 내게 희미하고 떨리는 숨결이 닿을 만큼 가까이 다가섰다. “그들은 네 아버지가 누구인지 알고 있었어. 널 망가뜨리려 한 게 아니야, 브루스. 네가 이걸 견뎌 낼 만큼 강한지 시험해 온 거라고.”</p>
+        <p>그녀가 손을 들어 차가운 손가락으로 내 턱선을 부드럽게 쓸었다. 늘 우리가 나누던 아드레날린에 젖은 절박한 생존의 손길이 아니었다. 믿기지 않을 만큼 다정했다. 심연의 벼랑 끝에서 나를 붙들어 주는 가느다란 생명줄 같았다. 그녀의 엄지가 내 광대뼈를 스치며, 이 차가운 무균실 한가운데에 나를 단단히 붙들어 놓았다.</p>
+        <p>“넌 그들이 설계한 것 이상의 존재야.” 깊은 곳에서 우러나온 조용한 아픔을 담은 검은 눈으로 나를 응시하며 그녀가 속삭였다.</p>
+        <p>나는 그녀의 손길에 뺨을 기대며 내 손을 그 위에 포갰다. 아주 짧은 한순간, 바깥의 전쟁은 존재하지 않았다. 오직 서버의 낮은 윙윙거림과 내 피부에 닿은 그녀 손바닥의 놀라운 온기뿐이었다. 나는 그녀의 손마디를 천천히 쓸어내렸다. 철통같이 암호화된 메인프레임을 해킹해 내면서도, 마치 내가 세상의 전부인 양 나를 바라보는 이 소녀에게 완전히 사로잡힌 채.</p>
+        <p>바로 그때, 바깥 복도가 폭발하듯 요동쳤다.</p>
+        <p>고막을 찢는 초음파 진압기의 날카로운 주파수가 정적을 산산조각 냈다. 어둠 속에서 세 명의 ‘워든’—사설 특수 경비대—이 모습을 드러냈다. 릴리는 즉시 손을 떼고 내 재킷을 움켜쥐어 나를 서버실 안쪽으로 끌어당긴 뒤 강철 문을 닫아걸었다.</p>
+        <p>어둠 속에 갇힌 가운데, 바깥에서는 워든들이 문의 경첩을 절단하기 시작했다. 나는 진동하는 서버 랙 금속판 쪽으로 그녀를 부드럽게 밀어 넣고 내 몸으로 그녀를 감쌌다. “변수를 원한다고? 그럼 계산이 틀어졌을 때 무슨 일이 벌어지는지 보여 주지.”</p>
+        <p>나는 주 전력 차단기를 내려 버렸다. 행정동 전체가 숨 막히는 암흑 속으로 가라앉았다.</p>
+        <p>“브루스.” 칠흑 같은 어둠 속에서 릴리가 빈손으로 내 셔츠 깃을 찾아 끌어내려, 자신의 이마를 내 이마에 맞대며 속삭였다. 어둠 속에서 벼려진 애절하고도 다정한 약속이었다. “만약 우리가 이 방에서 죽게 된다면, 파일이 하나 있어…… 대설계자의 일지. 네가 꼭 봐야 해.”</p>
+        <p>귀청을 울리는 굉음과 함께 육중한 철문이 바닥으로 쓰러졌다. 워든들이 들이닥쳤다.</p>
+        <p>나는 그녀의 손에서 권총을 받아 들었다. “뒤풀이 때 보자고.” 나는 그녀의 관자놀이에 부드럽게 입을 맞춘 뒤, 하얗게 타오르는 총구 화염이 방 안을 집어삼키는 어둠 속으로 발을 내디뎠다.</p>
+        <p>방아쇠를 당기며 움직이던 내 손이 단말기를 스쳤다. 화면이 윙 소리를 내며 켜지더니, 빛나는 폴더 하나를 띄워 올렸다: <span style="color: #ff0055;">//DECRYPTED_ARCHITECT_LOGS</span></p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter19" class="prev-btn" onclick="goTo('chapter19'); return false;">이전 화</a>
+            <a href="#cipher_zero" class="next-btn" onclick="goTo('cipher_zero'); return false;">로그 접속</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-cipher_zero" class="page-view cipher-view" data-theme="cipher">
+    <div class="terminal-wrapper">
+        <h1 class="glitch-header">>> SYSTEM_ROOT // 심리_프로필_001</h1>
+        <div class="data-stream">[제한_폴더_접속_중 // 피험체: 브루스_밴스]
+[파일_유형: 유년기_행동_감사_보고서]
+
+연령: 08세
+위치: [검열됨] 고아원 // 관찰_구역_B
+
+관찰 기록:
+피험체는 통상적으로 미성년자에게 극심한 고통을 유발하는 자극에 대해 어떠한 반응도 보이지 않음.
+
+테스트_01: 통제된 고립. 피험체를 빛이 차단된 방음 밀실에 72시간 동안 방치함.
+결과: 피험체는 울거나 코르티솔 수치 상승을 보이지 않음. 피험체는 주어진 시간 동안 임시로 만든 도구를 이용해 환기구의 구조적 결함을 파악하고 도면을 그리는 데 전념함.
+
+테스트_02: 감정 모방 유도. 피험체에게 부상당한 동물을 제시함.
+결과: 피험체는 해당 부상을 “치명적 장기 부전”으로 규정하고, 정확한 사인을 규명하기 위해 즉석에서 조잡한 해부를 시도함. 피험체가 보인 것은 공감이 아닌 순수한 호기심이었음.
+
+관리자_아서의_소견:
+이 아이는 망가진 것이 아니다. 그저…… 효율적일 뿐이다. 인간의 발달 단계에서 흔히 나타나는 ‘억제 장치’가 결여되어 있다. 어둠의 물리적 원리를 이해하고 있기 때문에 어둠을 두려워하지 않는다.
+
+이 아이에게 살인자가 되는 법을 가르칠 필요는 없다. 그저 인간적 공명(共鳴)이 결여되어 있다는 사실을 숨기는 법만 가르치면 된다.
+
+<span class="red-text">>> 경고: 피험체가 자신이 관찰당하고 있다는 사실을 인지하기 시작함.</span>
+<span class="red-text">>> 피험체가 우리의 감시 경로를 역추적하기 위해 의도적으로 거짓 데이터를 흘리기 시작함.</span>
+
+[결론: 피험체는 크레센트 이행 준비를 마쳤음. 이것은 소년이 아니다. 휴면 상태의 무기다.]
+
+>> 파일_종료</div>
+        <div class="cipher-nav">
+            <a href="#chapter20" class="nav-link" onclick="goTo('chapter20'); return false;">전투로 복귀</a>
+            <a href="#chapter21" class="nav-link" onclick="goTo('chapter21'); return false;">제21장 실행</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter21" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제21장</span>
+            <h2 class="chapter-title">최상위 변수</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">괴물과 싸울 때 저지를 수 있는 최악의 실수는 놈이 인간의 규칙대로 싸울 거라고 가정하는 것이다. 그들은 어둠이 우리의 눈을 멀게 할 거라 생각했다. 내가 바로 그 어둠 속에서 만들어졌다는 사실을 잊은 채.</p>
+        <p>육중한 강철 문이 마룻바닥을 강타하며 부서진 석고보드 먼지를 구름처럼 일으켰다. 서버실은 칠흑같이 어두웠고, 워든들이 소음 기관단총으로 실내를 훑을 때마다 하얗게 번쩍이는 눈부신 총구 화염만이 어둠을 갈랐다.</p>
+        <p>그들은 전문 킬러 특유의 차갑고 완벽히 호흡이 맞는 효율성으로 움직였다. 열화상 조준경, 케블라 방탄조끼, 전술 대형. 그들이 찾고 있는 건 서버 랙 뒤에 웅크린 채 공황에 빠진 10대 소년과 겁먹은 여자친구였다.</p>
+        <p>그들은 자신들이 휴면 상태의 무기가 잠든 우리 안으로 제 발로 걸어 들어왔다는 사실을 깨닫지 못했다.</p>
+        <p>나는 웅크려 숨지 않았다. 불이 꺼진 바로 그 순간, 주 서버 뱅크의 무거운 철제 격자를 타고 기어올랐다. 바닥에서 10피트 높이의 좁은 강철 발판 위에 가고일처럼 웅크린 채, 내 발아래 어둠을 가르는 초록색 레이저 조준선들을 내려다보고 있었다.</p>
+        <p>“통로를 수색해.” 전술 마스크 너머로 웅얼거리는 선임 워든의 명령이 떨어졌다. “정리하고 소각한다.”</p>
+        <p>왼쪽의 워든이 내 통로로 발을 들였다. 소총을 겨누자 총열에 장착된 손전등이 먼지 속을 좁은 빛줄기로 갈랐다.</p>
+        <p>나는 뛰지 않았다. 그대로 떨어졌다.</p>
+        <p>소리 없이 놈의 양어깨 위로 착지하며 무릎으로 목을 뼈가 부러질 듯 잔인하게 조여 버렸다. 방아쇠를 당기기도 전에, 나는 사냥용 나이프를 케블라 방탄 깃과 헬멧 사이의 비무장 틈새로 단숨에 내리꽂았다. 칼날이 손잡이까지 파고들었다. 놈은 비명 한마디 없이 무너졌고, 기관단총이 금속 바닥 위로 요란하게 굴러떨어졌다.</p>
+        <p>“적 발견!” 두 번째 워든이 소리치며 소리가 난 쪽으로 몸을 돌렸다.</p>
+        <p>놈은 끝내 몸을 다 돌리지 못했다.</p>
+        <p>통로 끝 어둠 속에서 소음 총성이 두 번 연달아 기침하듯 울렸다. <em>피식, 피식.</em> 릴리는 방탄복이 가장 두꺼운 몸통 중앙을 노리지 않았다. 야간 투시경의 광학 렌즈를 정확히 겨냥했다.</p>
+        <p>워든이 거칠게 쓰러지며 천장을 향해 소총을 헛되이 난사하다가 바닥에 처박혔다.</p>
+        <p>남은 건 선임 워든뿐이었다. 흉터가 가득한 거구의 베테랑이었고, 전혀 당황하지 않았다. 근접전의 불리함을 즉각 파악한 그는 소총을 버리고 톱니날 전투 단검을 뽑아 들며 내가 서 있는 어둠 속으로 달려들었다.</p>
+        <p>내 목을 겨냥한 무겁고 치명적인 궤적이 허공을 갈랐다.</p>
+        <p>나는 막지 않았다. 오히려 그 궤적 안으로 한 걸음 파고들어 톱니날이 내 쇄골을 얕게 스쳐 지나가게 내버려 둔 채, 내 이마로 놈의 콧등을 사정없이 들이받았다. 고요한 방 안에 연골이 부서지는 끔찍한 파열음이 울렸다.</p>
+        <p>충격에 놈이 비틀거리며 물러서는 순간, 내가 다리를 걸어 넘어뜨리며 거대한 메인프레임 유리 케이스 쪽으로 처박았다. 팔뚝으로 놈의 숨통을 짓눌러 고정하자, 놈은 나를 떼어 내려고 육중한 전투화로 발버둥 치며 사납게 저항했다.</p>
+        <p>나는 놈의 얼굴 바로 코앞까지 다가갔다. 인간적인 공명 따위는 단 한 조각도 남지 않은 죽은 눈으로 놈을 내려다보았다.</p>
+        <p>“변수를 찾고 있었지.” 얼음처럼 차갑고 금속성으로 긁히는 목소리로 내가 속삭였다. “찾았군.”</p>
+        <p>무릎으로 놈의 갈비뼈를 찍어 올려 뼈가 부러지는 소리를 들은 뒤, 칼날을 흉곽 안쪽으로 비틀어 찔러 넣었다. 놈이 헐떡이며 충격으로 눈을 크게 떴고, 곧 그 눈동자에서 생명의 빛이 영원히 사라졌다.</p>
+        <p>나는 그 거대한 시신이 바닥으로 미끄러져 내리게 두었다. 서버실은 예비 배터리의 꺼져 가는 낮은 윙윙거림만 남긴 채 죽은 듯 고요해졌다.</p>
+        <p>칠흑 같은 어둠 속에 홀로 서서 거친 숨을 몰아쉬었다. 전문 킬러 세 명의 피가 내 두 손을 적시고 있었다. 암호화된 파일에서 확인한 진실이 혈관 속에서 노래하듯 울렸다. 이제 더 이상 연기하지 않는다. 나는 어머니가 설계한 바로 그 존재였다.</p>
+        <p>어둠 속에서 부드러운 발소리가 다가왔다.</p>
+        <p>소음 권총을 옆으로 내린 릴리가 좁은 통로로 걸어 들어왔다. 예비 서버의 희미한 초록빛 LED 불빛이 그녀의 얼굴을 비추었다. 그녀는 바닥에 쓰러진 세 명의 워든을 훑어본 뒤, 천천히 시선을 올려 나를 바라보았다.</p>
+        <p>그녀의 얼굴에는 경악 따위가 없었다. 완전하고 절대적인 매혹뿐이었다.</p>
+        <p>그녀는 선임 워든의 시신을 넘어와 우리 사이에 틈이 사라질 때까지 거리를 좁혔다. 권총을 서버 랙 위에 내려놓더니, 피 묻은 두 손으로 내 가슴을 타고 올라와 찢어진 재킷 깃을 움켜쥐었다.</p>
+        <p>격렬하고 소유욕 넘치는 힘으로 그녀가 나를 서버 케이스의 두꺼운 유리벽에 밀어붙였다.</p>
+        <p>“넌 괴물이야.” 어둡고 진한 아드레날린에 잠긴 목소리로 그녀가 숨을 내쉬었다.</p>
+        <p>“무서워, 릴리안?” 내가 두 손으로 그녀의 허리를 감싸고 부드러운 골반 굴곡에 손가락을 깊이 박아 넣으며 속삭였다.</p>
+        <p>“살면서 이렇게까지 흥분한 적은 처음이야.” 그녀가 대답했다.</p>
+        <p>그녀가 내게 입을 맞췄다. 이번에는 망설임도, 단순한 생존의 다급함도 없었다. 깊고, 서로를 각인시키며, 정신을 아찔하게 만드는 위험한 입맞춤이었다. 그녀의 입술은 뜨겁고 집요했고, 그녀의 혀는 내 입술 위에 맺힌 땀과 철 냄새를 탐했다. 내 두 손이 그녀의 등을 타고 올라가 검은 머리카락을 거칠게 움켜쥐고 그녀를 내 몸에 빈틈없이 밀착시켰다. 찢어진 블라우스 너머로 그녀 피부의 열기가 전해졌고, 미친 듯이 날뛰는 그녀의 심장 박동이 내 심장과 완벽하게 맞물렸다.</p>
+        <p>내가 그녀의 아랫입술을 가볍게 깨물며 두 손을 내려 허벅지를 움켜쥐고 유리벽 쪽으로 그녀를 살짝 들어 올리자, 내 입 안으로 그녀의 부드럽고 날카로운 신음이 새어 나왔다. 길고 숨 막히는 한순간, 우리를 둘러싼 학살은 흔적도 없이 사라졌다. 오직 열기와 어둠, 그리고 우리가 함께 되어 가고 있는 무언가의 아찔한 중력뿐이었다.</p>
+        <p>하지만 현실은 괴물들이 숨을 고를 시간조차 기다려 주지 않는다.</p>
+        <p>고요한 방 안으로 날카로운 잡음이 치직거리며 터져 나왔다. 죽은 선임 워든의 어깨에 매달린 전술 무전기에서 들려오는 소리였다.</p>
+        <p>릴리가 천천히 입술을 떼었다. 부어오른 입술, 욕망으로 어둡고 깊게 젖은 눈동자였다. 그녀는 거친 숨을 몰아쉬며 무전기를 내려다보다가, 몸을 숙여 수신음을 듣기 위해 버튼을 눌렀다.</p>
+        <p>차갑게 변조된 목소리가 스피커 너머로 지지직거리며 흘러나왔다.</p>
+        <p class="inner-thought">“통제실에서 알파 팀 호출. 서버실 통신 두절. 상황 보고하라.”</p>
+        <p>우리는 완벽한 침묵을 지켰다.</p>
+        <p class="inner-thought">“알파 팀, 응답하라. 제4구역 정화 작업 개시. 교장께서는 체스판을 포기하셨다. 피닉스 프로토콜이 발동되었으며, 지하 탈출 지점으로 이동 중이다.”</p>
+        <p>릴리가 천천히 고개를 들어 나를 바라보았다. 숨이 멎을 만큼 치명적인 미소가 그녀의 입가에 번졌다.</p>
+        <p>게임이 또다시 바뀌고 있었다. 교장은 이제 단순히 도태를 관전하는 데 그치지 않고 도망치고 있었다. 그가 빠져나가게 둔다면, 크레센트의 승리로 끝난다.</p>
+        <p>“도망칠 수 있을 거라 생각하는군.” 나는 바닥에서 사냥용 나이프를 주워 죽은 워든의 방탄조끼에 칼날을 닦으며 나직이 말했다.</p>
+        <p>“곧 깨닫게 될 거야.” 릴리가 권총을 집어 들고 슬라이드를 당기며 속삭였다. “설계자들은 그 누구도 이 건물에서 살아서 나가게 두지 않는다는 걸.”</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#cipher_zero" class="prev-btn" onclick="goTo('cipher_zero'); return false;">이전 화</a>
+            <a href="#chapter22" class="next-btn" onclick="goTo('chapter22'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter22" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제22장</span>
+            <h2 class="chapter-title">하강</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">폭력은 열병이다. 한 번 혈관 속으로 스며들면 세상을 바라보는 방식만 바뀌는 게 아니다. 세상을 느끼는 방식 자체가 달라진다. 숨결마다 불이 붙고, 그림자마다 묵직한 무게가 실리며, 바로 곁에 선 사람과의 거리는 견딜 수 없을 만큼 얇아진다.</p>
+        <p>무전기가 마지막으로 치직거리다 내 부츠 뒤꿈치 아래에서 산산조각 났다.</p>
+        <p>“지하 탈출 지점.” 릴리가 서버실의 어두운 복도를 살피며 속삭였다. “건물 토대 아래 금주법 시대에 지어진 옛 지하 선로 터널이야. 교장이 전용 철도에 닿으면 그대로 사라져 버려. 크레센트가 이기는 거지.”</p>
+        <p>“그럼 열차에 닿지 못하게 만들면 돼.” 내가 말했다.</p>
+        <p>우리는 서버실을 빠져나와 비상 계단으로 들어서며 학교의 가장 깊은 지하 밑바닥으로 내려갔다. 층을 내려갈수록 기온이 뚝뚝 떨어졌다. 매끄러운 대리석은 금 간 콘크리트와 녹슨 철제 배관, 그리고 축축하고 묵직한 지하 흙냄새로 바뀌어 갔다.</p>
+        <p>이곳 아래의 비상등은 꺼져 가며 희미한 호박빛으로 간헐적인 숨만 겨우 내쉬고 있었다.</p>
+        <p>우리는 터널을 봉쇄하는 지하실 보안문—육중한 철제 격자문—앞에 다다랐다. 굳게 잠겨 있었지만, 옆쪽 정비 공간에 녹슬어 뜯겨 나간 좁은 환기구 틈이 하나 있었다.</p>
+        <p>“난 들어갈 수 있어.” 릴리가 권총을 허리춤에 꽂으며 중얼거렸다. “하지만 바짝 붙어서 따라와야 해. 철골 구조가 뒤틀리면 막다른 길이야.”</p>
+        <p>그녀가 먼저 날카롭게 찢어진 틈 사이로 몸을 밀어 넣었고, 나도 곧바로 뒤따랐다. 통로는 끔찍할 정도로 비좁았다. 얼음처럼 차갑고 날카로운 금속판에 둘러싸인 채 완전한 어둠 속을 기어가야 했다. 오직 촉각에만 의지한 채 눈먼 짐승처럼 나아갔다.</p>
+        <p>바로 그때, 머리 위 콘크리트 너머로 육중한 전투화 발소리가 진동하며 울려 퍼졌다. 수색대였다.</p>
+        <p>릴리가 통로 안에서 그대로 얼어붙어 철판에 납작하게 몸을 붙였다. 나는 바로 뒤에 있었고, 내 가슴이 그녀의 등에 빈틈없이 맞닿았다. 공간이 너무 좁아 피할 곳이라곤 없었다.</p>
+        <p>“움직이지 마.” 어둠 속에서 겨우 진동으로만 느껴질 만큼 작게 그녀가 숨을 내쉬었다.</p>
+        <p>나는 꼼짝도 하지 않았다. 그녀에게 바짝 밀착한 채, 양옆을 짓누르는 차가운 철판과는 극명하게 대비되는 뜨겁고 열병 같은 그녀의 체온이 찢어진 옷감 너머로 고스란히 전해졌다. 전술 수색대가 우리 머리 위 천장 격자를 지나가며 쏘아 댄 손전등 불빛이 먼지 사이로 눈부시고 가느다란 빛줄기를 그었다.</p>
+        <p>숨 막히는 어둠 속에서 우리는 한 몸처럼 갇혀 있었다. 그녀가 숨을 들이쉴 때마다 그녀의 척추가 내 가슴을 단단히 눌러 왔다. 그 좁은 공간에 갇힌 채 맞닿은 몸의 마찰이 정신을 아찔하게 흔들었다. 위층에서 벌어진 학살의 아드레날린은 식지 않았다. 오히려 우리 사이의 거부할 수 없는 묵직한 중력으로 고여 들었다.</p>
+        <p>발소리가 복도 저편으로 멀어졌다. 수색대가 지나갔다.</p>
+        <p>우리는 마지막 10피트를 기어가 통로 밖 주 지하 선로 터널로 떨어져 내렸다. 이곳의 공기는 광활하고 메아리가 울렸으며, 터널 저 끝에서 빛나는 호박빛 조명 하나를 제외하면 완전한 암흑이었다.</p>
+        <p>릴리는 축축한 콘크리트 벽에 등을 기대고 거친 숨을 몰아쉬었다. 희미하게 깜빡이는 불빛 아래 그녀가 나를 바라보았다. 검은 머리카락이 어깨 위로 거칠게 흘러내렸고, 피부에는 얇은 땀기가 번들거렸으며, 두 눈은 아드레날린에 완전히 잠식되어 있었다.</p>
+        <p>나는 물러서지 않았다. 오히려 그녀의 공간으로 파고들어 차가운 벽에 그녀를 몰아세웠다.</p>
+        <p>“열차가 출발하기까지 10분 남았어.” 낮고 거칠게 긁히는 목소리로 내가 말했다.</p>
+        <p>“알아.” 그녀가 속삭였다.</p>
+        <p>하지만 우리 중 누구도 호박빛 불빛 쪽으로 발걸음을 옮기지 않았다.</p>
+        <p>대신 릴리가 손을 뻗어 망가진 내 재킷 안쪽으로 파고들었다. 그녀의 차가운 손가락이 팽팽하게 긴장한 내 복부 근육을 쓸어 올리자, 거센 전류가 곧장 가슴까지 치솟았다. 그녀의 손은 거기서 멈추지 않았다. 위로 미끄러져 올라와 두 손바닥을 내 가슴 위에 평평하게 얹으며, 혈관 속에서 미친 듯이 날뛰는 대설계자의 피와 심장 박동을 고스란히 느꼈다.</p>
+        <p>“몸이 불타는 것처럼 뜨거워.” 그녀의 시선이 내 입술로 떨어지며 중얼거렸다.</p>
+        <p>나는 그녀의 양 손목을 붙잡아 내 가슴 위에 고정했다. “너도 마찬가지야.”</p>
+        <p>손목을 놓은 내 두 손이 그녀의 허리로 미끄러져 내려가, 멍이 들 만큼 거칠고 소유욕 넘치는 힘으로 그녀의 골반을 움켜쥐었다. 그녀를 내 몸에 빈틈없이 끌어당겨 살짝 들어 올리자 그녀의 등이 콘크리트 벽에 기대며 활처럼 휘었다. 그녀가 텅 빈 터널에 울려 퍼질 만큼 날카롭고 부드러운 숨을 들이켰고, 그녀의 두 손이 즉각 내 머리카락을 움켜쥐었다.</p>
+        <p>나는 그녀의 목덜미 굴곡에 얼굴을 파묻고, 피부 아래서 미친 듯이 뛰는 뜨겁고 거친 맥박 위로 입술을 눌렀다. 그녀에게서 풍기는 냄새—바닐라와 오존, 그리고 피의 비릿한 철 냄새—가 정신을 마비시켰다. 내가 그녀의 쇄골을 가볍게 깨물자 입술 아래서 그녀의 피부가 뜨겁게 달아올랐고, 그녀는 거친 숨을 토해 내며 내 어깨에 손톱을 사납게 박아 넣었다.</p>
+        <p>맞닿는 모든 지점이 전류가 흐르는 활선처럼 타올랐다. 내 손이 그녀의 허벅지를 타고 내려가 찢어진 치마 사이로 드러난 매끄러운 맨살을 움켜쥔 채, 그녀의 다리를 내 허리에 감아 내 몸에 단단히 고정했다. 곧 총탄이 빗발치는 사지로 걸어 들어가야 한다는 끔찍한 현실에 불이 붙어, 어둠 속에서 서로를 짓누르는 마찰이 견딜 수 없을 만큼 격렬해졌다.</p>
+        <p>그녀가 내 고개를 끌어올렸다. 어둡고, 무겁고, 완전히 야성적으로 타오르는 눈동자였다.</p>
+        <p>“이 일이 끝나면.” 한 마디 한 마디 내 입술에 스치듯 그녀가 숨을 내쉬었다. “우리가 이 학교를 손에 넣으면…… 넌 내 거야, 브루스. 온전히.”</p>
+        <p>“네가 내 손을 꿰매 준 그 순간부터 난 이미 네 거였어.” 허벅지를 쥔 손에 더욱 힘을 주며 내가 속삭였다.</p>
+        <p>나는 그녀에게 입을 맞췄다—완벽한 파멸의 약속 같은 맛을 품은, 깊고 잔혹하며 숨 막히는 충돌이었다. 잠시 동안 어두운 터널은 사라졌고, 오직 그녀 입술의 열병 같은 온기와 절박하게 나를 붙든 손길, 그리고 우리가 속한 치명적인 확신만이 남았다.</p>
+        <p class="inner-thought">우르릉.</p>
+        <p>육중한 기계적 진동이 우리 부츠 아래 콘크리트 바닥을 뒤흔들었다. 호박빛 조명 너머 터널 깊숙한 곳에서 거대한 디젤 엔진이 시동을 거는 소리가 울려 퍼졌다.</p>
+        <p>탈출 열차가 출력을 올리고 있었다.</p>
+        <p>우리는 거친 숨을 몰아쉬며 입술을 떼고 서로의 눈을 붙들었다. 열병은 여전히 피부 바로 아래서 끓고 있었지만, 우리 둘 안의 포식자가 다시 통제권을 쥐었다.</p>
+        <p>릴리가 다리를 내렸고 그녀의 부츠가 콘크리트 바닥에 닿았다. 허리춤에서 소음 권총을 꺼내 들자 그녀의 눈빛은 다시 차갑고 냉철한 다이아몬드로 돌아갔다.</p>
+        <p>나는 사냥용 나이프를 고쳐 잡았다. 희미한 호박빛이 칼날에 어렸다.</p>
+        <p>“교장 죽이러 가자.” 그녀가 말했다.</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter21" class="prev-btn" onclick="goTo('chapter21'); return false;">이전 화</a>
+            <a href="#chapter23" class="next-btn" onclick="goTo('chapter23'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter23" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제23장</span>
+            <h2 class="chapter-title">파멸의 엔진</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">왕을 죽이려면 그의 군대와 싸우는 게 아니다. 그의 성을 불태우고, 근위병을 도살한 뒤, 유일하게 열려 있는 문 앞에서 기다리면 된다.</p>
+        <p>터널이 넓어지며 거대하고 동굴 같은 지하 차량기지가 펼쳐졌다. 공기 중에는 디젤 배기가스와 오래된 먼지 냄새가 짙게 깔려 있었다. 선로 위에서는 두껍게 장갑화된 무광 검정 기관차가 공회전하고 있었다—바깥세상으로 이어지는 교장의 전용 생명줄이었다.</p>
+        <p>콘크리트 승강장 위에는 강화 철제 서류 가방을 움켜쥔 밴스 교장이 서 있었다. 줄리안의 아버지이자, 이 입단 의식의 설계자였다.</p>
+        <p>그는 땀을 비 오듯 흘리고 있었고, 흠잡을 데 없던 맞춤 정장은 터널의 습기에 엉망이 되어 있었다. 그의 양옆에는 중무장한 정예 근위대원 둘이 열화상 소총으로 어둠을 훑으며 경계하고 있었다.</p>
+        <p>릴리와 나는 숨지 않았다. 어둠 속에서 걸어 나와 승강장의 희미하게 깜빡이는 할로겐 불빛 아래 모습을 드러냈다. 그의 경비대가 흘린 피로 뒤범벅된 채 나란히 걸어 나가는 우리의 발걸음에는, 이미 승리를 거머쥔 최상위 포식자 특유의 섬뜩하고 여유로운 우아함이 배어 있었다.</p>
+        <p>“죽여!” 밴스가 귀족적인 평정심을 한 조각도 남기지 못한 채 갈라진 목소리로 비명을 질렀다. “열차 근처에 얼씬도 못 하게 해!”</p>
+        <p>근위대원들이 소총을 겨누었지만, 너무 늦었다.</p>
+        <p>나는 걸음조차 멈추지 않았다. 팔을 앞으로 휘둘러 사냥용 나이프를 회전시키며 던졌다. 묵직한 강철 칼날이 허공을 갈라 오른쪽 근위대원의 목에 손잡이까지 깊숙이 박혔다. 놈이 소총을 떨어뜨리며 목을 움켜쥔 채 켁켁거리며 절망적으로 쓰러졌다.</p>
+        <p>바로 그 순간, 릴리가 한쪽 무릎을 꿇었다. 희미한 불빛 아래 매끈하고 치명적인 실루엣이었다. 소음 권총이 두 번 낮게 기침했다. <em>피식, 피식.</em> 첫 발이 왼쪽 근위대원의 슬개골을 산산조각 내어 콘크리트 바닥으로 무너뜨렸고, 두 번째 탄환은 놈이 바닥에 닿기도 전에 양 미간 한가운데를 정확히 관통했다.</p>
+        <p>단 3초 만에, 밴스의 난공불락 같던 방벽이 사라졌다.</p>
+        <p>그는 철제 서류 가방을 떨어뜨리고 뒷걸음질 쳤다. 두 눈은 처참하고 몸을 마비시키는 공포로 가득 차 있었다. 뒷걸음질 치던 그의 등이 마침내 공회전 중인 열차의 차가운 리벳 강철 외벽에 부딪혔다.</p>
+        <p>나는 그에게 걸어가며 죽은 경비원의 목에서 칼을 뽑아 냈다. 칼끝에서 콘크리트 바닥으로 떨어지는 핏방울이 느리고 규칙적인 시계 초침 소리처럼 울렸다.</p>
+        <p>“브루스, 잠깐만!” 밴스가 떨리는 두 손을 들며 애원했다. “넌 이 체스판을 몰라! 아서—네 삼촌이 이걸 전부 설계한 거야! 난 그저 평의회의 명령을 따랐을 뿐이라고! 날 죽이면 그들이 세상 끝까지 널 쫓아올 거다!”</p>
+        <p>나는 그의 코앞까지 걸어 들어갔다. 그의 등 뒤 거대한 디젤 엔진에서 뿜어져 나오는 열기가 얼굴을 덮쳤다. 나는 단 한 마디도 하지 않았다. 그저 그의 조직이 10년을 들여 벼려 내려 했던 무기의 죽어 있고 텅 빈 눈으로 그를 내려다보았다.</p>
+        <p>릴리가 내 옆으로 다가섰다. 그녀는 밴스를 보지 않았다. 어둡고 사악한 미소를 머금은 채 나를 바라보았다.</p>
+        <p>“말이 너무 많네.” 그녀가 속삭였다.</p>
+        <p>그녀가 권총을 들어 뜨겁게 달아오른 소음기를 밴스의 이마 한가운데에 바짝 대고 방아쇠를 당겼다.</p>
+        <p>교장은 게임이 끝났다는 사실조차 미처 깨닫기 전에 콘크리트 바닥으로 힘없이 주저앉았다.</p>
+        <p>동굴 같은 기지에는 뼈까지 울리는 기관차 엔진의 육중한 진동만 남긴 채 완벽한 침묵이 내려앉았다. 우리가 해냈다. 학교를 무너뜨렸다. 무리를 도살했다. 뱀의 머리를 베어 냈다.</p>
+        <p>나는 칼을 바닥에 떨어뜨렸다. 밤새 끓어오른 아드레날린은 식지 않았다. 오히려 정점으로 치달아 폭력적이고 피에 취한 황홀경으로 변해 갔다.</p>
+        <p>릴리 쪽으로 몸을 돌렸다. 그녀는 권총을 손에 느슨하게 쥔 채 거친 숨을 몰아쉬며 교장의 시신을 내려다보고 있었다. 나는 단 한 걸음에 거리를 지우고 그녀의 찢어진 블라우스 깃을 움켜쥐어 장갑 열차의 강철 벽면으로 거칠게 밀어붙였다.</p>
+        <p>그녀가 짧은 숨을 들이켰고, 손에서 놓친 권총이 콘크리트 바닥으로 요란하게 떨어져 잊혀졌다.</p>
+        <p>강철 벽 너머에서 거대한 디젤 엔진이 격렬하게 공회전하며 깊고 묵직한 진동을 벽면과 우리 두 사람의 몸속으로 그대로 쏟아 부었다. 나는 진동하는 철벽에 그녀의 등을 짓누른 채 온몸을 빈틈없이 밀착시켰다. 엔진에서 뿜어져 나오는 숨 막히는 열기가 열병처럼 우리를 감쌌다.</p>
+        <p>“우리가 이겼어.” 완전히 풀어진 검은 눈동자에 야성적인 굶주림을 담은 채 나를 올려다보며 그녀가 숨결처럼 말했다.</p>
+        <p>“체스판을 차지했지.” 거칠게 갈라진 목소리로 답하며 내 두 손이 그녀의 허벅지 뒤쪽으로 미끄러져 내려갔다. 그녀를 번쩍 들어 올려 진동하는 강철 벽에 고정하자, 그녀는 내 허리에 두 다리를 단단히 감아 몸을 밀착시키고 손가락을 내 머리카락 속에 거칠게 얽었다.</p>
+        <p>등 뒤 열차의 육중한 기계적 떨림에 실린 몸과 몸의 마찰이 이성을 앗아 갈 듯했다. 거칠게 토해 내는 모든 숨결이 서로 섞였다. 그녀의 입술에서는 아드레날린과 절대 권력의 맛이 났다. 나는 멍이 들 만큼 거칠고 절박한 힘으로 입을 맞추며 이빨로 그녀의 아랫입술을 스쳤고, 멍이 남을 정도로 세게 그녀의 골반을 움켜쥐었다.</p>
+        <p>그녀가 내 입술 위로 날카롭고 뜨거운 신음을 흘리며 내 등 근육에 손톱을 박아 넣었고, 두 사람 사이에 틈이 단 한 치도 남지 않을 때까지—오직 열기와 마찰, 생존의 묵직한 무게만 남을 때까지—나를 믿기지 않을 만큼 가까이 끌어당겼다. 우리는 자신들을 가두려 했던 남자의 무덤 위에서 춤추는 두 마리 괴물이었다.</p>
+        <p>입술을 그녀의 턱선 아래로 끌어내려 목덜미에 얼굴을 파묻자, 내 가슴에 맞닿은 그녀의 심장이 미친 듯이 날뛰는 소리가 전해졌다.</p>
+        <p>“넌 내 거야.” 열차의 진동이 우리 둘을 관통하는 가운데, 그녀의 뜨거운 피부 위로 낮게 으르렁거렸다. “모든 숨결. 모든 그림자까지.”</p>
+        <p>“네 거야.” 그녀가 내 어깨를 움켜쥐고 강철 벽에 기대어 등을 활처럼 휘며 내 품 안으로 더욱 깊이 파고들었다. “전부 가져가, 브루스.”</p>
+        <p>길고 열병 같은 시간 동안, 우리는 오직 그 어두운 터널의 열기 속에서 승리를 집어삼키고 서로를 탐하며 존재했다.</p>
+        <p>바로 그때, 그녀의 등 뒤에서 유압 장치가 빠지는 쉬익 소리가 울렸다.</p>
+        <p>장갑 기관차의 육중한 강철 문이 옆으로 미끄러져 열렸다. 객실 내부는 부드럽고 호화로운 호박빛 조명으로 밝혀져 있었다. 자동 안내 방송에서 디지털 변조음이 울려 퍼졌다.</p>
+        <p class="inner-thought">“피닉스 프로토콜 가동. 목적지 고정: 최고 평의회 시타델. 2분 후 출발합니다.”</p>
+        <p>나는 천천히 그녀의 발을 콘크리트 바닥에 내려놓았다. 두 사람 다 여전히 숨을 거칠게 몰아쉬며 희미한 불빛 속에서 서로의 시선을 놓지 않았다. 방금 전의 야성적인 열기가, 이 열차가 무엇을 의미하는지에 대한 차갑고 섬뜩한 깨달음으로 단단히 굳어 갔다.</p>
+        <p>릴리는 열려 있는 객실 문을 보았다가 다시 나를 바라보았다. 부어오른 입술, 치명적이고 아찔한 광채로 빛나는 눈동자였다.</p>
+        <p>“교장은 시타델로 도망치려 했던 거네.” 위험한 미소가 그녀의 얼굴에 번졌다.</p>
+        <p>나는 콘크리트 바닥에서 피에 젖은 사냥용 나이프를 주워 들고 그녀의 손을 잡았다. 두 사람의 손가락이 완벽하게 맞물렸다.</p>
+        <p>“그놈은 도망치려 했지만.” 호화롭고 텅 빈 객실 안으로 발을 들이며 문 닫힘 버튼을 누른 내가 말했다. “우리는 쳐들어가는 거야.”</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter22" class="prev-btn" onclick="goTo('chapter22'); return false;">이전 화</a>
+            <a href="#chapter24" class="next-btn" onclick="goTo('chapter24'); return false;">계속 읽기</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-chapter24" class="page-view chapter-view" data-theme="chapter">
+    <div class="story-wrapper">
+        <div class="chapter-header">
+            <div class="book-title-small">자정의 서약</div>
+            <div class="header-divider"></div>
+            <span class="chapter-number">제24장</span>
+            <h2 class="chapter-title">마지막 변수</h2>
+        </div>
+        <div class="chapter-body">
+        <p class="inner-thought">가장 위험한 거짓말은 입 밖으로 꺼내는 말이 아니다. 어둠 속에서 우리가 스스로에게 속삭이는 거짓말—화약 냄새와 피 냄새, 그리고 내 심장과 완벽히 맞물려 뛰는 누군가의 심장 박동에 감싸인 거짓말이다.</p>
+        <p>장갑 기관차가 눈부신 속도로 지하의 암흑을 갈랐다. 우리가 방금 살아남은 학살 현장과 열차 내부의 대비는 기이할 정도였다. 객실은 마호가니와 윤이 나는 황동, 벨벳으로 꾸며진 걸작이었다—겁쟁이를 위한 호화로운 탈출선.</p>
+        <p>그리고 우리는 그 위에 피를 뚝뚝 흘리고 있었다.</p>
+        <p>나는 교장의 철제 서류 가방을 크리스털 테이블 위에 내려놓고 푹신한 가죽 소파에 몸을 던졌다. 아드레날린이 마침내 빠져나가기 시작하면서, 뼈 속까지 파고드는 극심한 피로와 다친 팔의 불타는 듯한 욱신거림이 밀려왔다.</p>
+        <p>릴리가 빌트인 미니바로 걸어갔다. 술을 따르는 게 아니었다. 깨끗한 리넨 냅킨에 독한 위스키를 듬뿍 적셔 내게 걸어오더니, 벨벳 카펫 위 내 두 다리 사이에 무릎을 꿇었다.</p>
+        <p>그녀는 묻지 않았다. 그저 다친 내 팔을 잡아 정비 통로에서 감아 두었던 피 묻은 지혈대의 매듭을 조심스레 풀었다. 그리고 위스키를 적신 리넨을 총알이 스친 상처에 눌렀다.</p>
+        <p>어깨까지 치솟는 작열감에 나는 턱을 악물며 숨을 들이켰다.</p>
+        <p>릴리가 고개를 들어 나를 올려다보았다. 조금의 방어도 남지 않은 검은 눈동자였다. “날 봐.” 그녀가 나직이 명령했다.</p>
+        <p>나는 그녀와 시선을 맞췄다. 그녀는 완벽한 파멸의 화신 같았다—찢어진 옷, 먼지와 피가 묻은 피부, 거칠고 아름답게 헝클어진 머리카락. 그녀가 몸을 일으켜 내게 부드럽게 입을 맞췄다. 우리 온몸을 뒤덮은 때와 폭력의 흔적 따위는 전혀 개의치 않은 채. 터널에서의 거칠고 소유욕 넘치던 열기가, 이제는 훨씬 더 깊고 섬뜩하리만큼 영구적인 무언가로 바뀌어 있었다.</p>
+        <p>“우린 아무 정보도 없이 시타델로 들어가고 있어, 브루스.” 내 날카로운 광대뼈 선을 엄지로 쓸며 그녀가 속삭였다. “이 문이 열리는 순간, 최고 평의회의 군대가 기다리고 있을 거야.”</p>
+        <p>“기다리라고 해.” 성한 손으로 그녀의 목덜미를 감싸고 부드러운 피부를 엄지로 쓸며 내가 말했다. “오늘 밤 온 세상이 불타 버려도 상관없어, 릴리. 잿더미 한가운데에 너와 함께 서 있을 수 있다면.”</p>
+        <p>그녀의 눈동자 위로 무언가가 스쳤다—그림자, 아주 미세한 망설임—하지만 이름을 붙이기도 전에 사라졌다. 그녀는 흔들리는 숨결을 내쉬며 내 이마에 자신의 이마를 맞댔다.</p>
+        <p>“언제나.” 그녀가 속삭였다.</p>
+        <p>갑자기 열차의 브레이크가 날카로운 비명을 질렀다. 육중한 기관차가 급격히 감속하기 시작했고, 관성이 우리를 가죽 좌석 깊숙이 짓눌렀다.</p>
+        <p>객실의 호박빛 조명이 차갑고 외과 수술실 같은 백색광으로 바뀌었다. 자동 안내 음성이 인터컴을 통해 울렸다.</p>
+        <p class="inner-thought">“주 종착역 도착: 최고 평의회 시타델. 하차 절차를 개시합니다.”</p>
+        <p>릴리가 일어섰다. 그녀의 얼굴에서 부드러움이 흔적도 없이 사라지고, 차가운 살인자의 가면이 순식간에 돌아왔다. 그녀는 테이블에서 소음 권총을 집어 들어 약실을 확인했다. 나도 그녀 옆에 서서 사냥용 나이프의 손잡이를 단단히 고쳐 쥐었다.</p>
+        <p>우리는 전쟁을 치를 준비가 되어 있었다. 근위대의 장벽과 총격, 아수라장을 맞이할 준비가 되어 있었다.</p>
+        <p>육중한 강철 문이 쉭 소리를 내며 미끄러져 열렸다.</p>
+        <p>하지만 군대는 없었다. 사이렌 소리도 없었다.</p>
+        <p>우리는 티 없이 깨끗한 백색 대리석 승강장으로 발을 내디뎠다. 완전한 침묵이었다. 승강장은 밤하늘이 훤히 들여다보이는 유리 돔을 얹은 거대하고 장엄한 아트리움으로 이어져 있었다. 숨이 멎을 만큼 아름다운 건축물이었지만, 무균실처럼 차갑고 완전히 텅 비어 있었다.</p>
+        <p>“다들 어디 있지?” 어둠을 살피며 내가 중얼거렸다.</p>
+        <p>“바로 여기 있단다, 브루스.”</p>
+        <p>대리석 바닥을 가로질러 목소리가 울려 퍼졌다. 여성의 목소리였다. 차분하고, 귀족적이며, 혈관 속 피를 얼어붙게 만들 만큼 낯익은 목소리.</p>
+        <p>거대한 중앙 계단의 그림자 속에서 한 인물이 홀로 걸어 내려왔다.</p>
+        <p>티 없이 완벽한 검은색 맞춤 정장. 한 치의 흐트러짐도 없는 자세. 그리고 내 것과 완벽하게 똑같은 차갑고 계산적인 회색 눈동자.</p>
+        <p>숨이 멎었다. 손에 들린 사냥용 나이프가 믿을 수 없을 만큼 무겁게 느껴졌다.</p>
+        <p>어머니였다.</p>
+        <p>대설계자. 14년 전 화염에 휩싸인 교통사고로 죽었다던 여인. 내가 평생을 바쳐 복수를 대신하고 있다고 믿었던 여인.</p>
+        <p>그녀가 계단 끝에 멈춰 서서 완벽하게 평온하고 만족스러운 미소를 지었다.</p>
+        <p>“인큐베이터에서 살아남았구나, 내 사랑스러운 아들.” 죽은 듯한 정적 속에 그녀의 목소리가 메아리쳤다. “아서가 네게 너무 물러 터졌다는 걸 알고 있었지. 네 잠재력을 끌어내려면 딱 알맞은 동기가 필요했을 뿐이야.”</p>
+        <p>머릿속의 계산이 산산조각 났다. 서버실의 일지. 입단 의식. 그 학교 전체. 약자를 도태시키는 게임이 아니었다. 철저하게 통제된 실험실이었다.</p>
+        <p>“당신이…….” 세상이 격렬하게 휘청이는 가운데 내가 겨우 목소리를 쥐어짰다. “당신이 이 짓을 벌인 거야. 그 도살장을 당신이 만들었다고.”</p>
+        <p>“용광로를 만든 거란다.” 그녀가 부드럽게 정정하며 한 걸음 앞으로 걸어 나왔다. “크레센트를 지배하려면 단순히 영리한 것만으로는 부족해, 브루스. 무자비해야만 하지. 인간적인 나약함을 단 한 방울도 남기지 않고 깎아 내야만 했어. 그리고 성공했지. 넌 아주 훌륭하게 해냈단다.”</p>
+        <p>그녀는 더 이상 나를 보지 않았다. 내 바로 옆에 서 있는 소녀에게로 시선을 옮겼다.</p>
+        <p>“그리고 너 역시.” 어머니의 미소가 더욱 깊어졌다. “아이를 완벽하게 이끌어 주었더구나. 내가 말했지? 트라우마야말로 가장 완벽한 결속제라고.”</p>
+        <p>나는 얼어붙었다. 폐 속의 공기가 한순간에 빠져나갔다.</p>
+        <p>천천히, 뼈가 부서질 듯한 고통 속에서 나는 고개를 돌려 릴리를 바라보았다.</p>
+        <p>릴리는 놀라지 않았다. 어머니를 향해 총을 겨누지도 않았다.</p>
+        <p>릴리는 대리석 바닥을 내려다보며 천천히, 계산된 숨을 한 번 들이마신 뒤…… 내 손을 놓았다.</p>
+        <p>그녀 손가락의 온기가 사라지자, 나는 절대 영도의 얼음 심연 속에 홀로 버려졌다. 그녀는 내게서 두 걸음 떨어져 거리를 두었고, 전쟁을 함께 치르던 파트너의 자세에서 명령을 기다리는 군인의 차렷 자세로 태도를 바꿨다.</p>
+        <p>릴리가 마침내 고개를 들어 나를 바라보았을 때, 우리의 생존을 지탱하던 어둡고 아름답고 집착적인 사랑은 흔적도 없이 사라져 있었다. 그녀의 눈동자는 텅 비어 있었다. 차갑고, 냉철한 다이아몬드처럼.</p>
+        <p>“대설계자님께서 정하신 사양 그대로 완벽히 수행했습니다.” 감정이 단 한 점도 남지 않은 목소리로 릴리가 보고했다.</p>
+        <p>팔의 총상은 더 이상 아프지 않았다. 옷에 묻은 피 따위는 아무래도 좋았다. 지금 이 순간 존재하는 것은 단 하나, 세상을 산산조각 내는 처절한 깨달음뿐이었다. 모든 입맞춤, 어둠 속에서 미친 듯이 맞물리던 심장 박동, 생존을 맹세하던 모든 속삭임이…… 어머니의 방정식 속에 대본대로 짜여 있던 하나의 변수에 불과했다는 진실.</p>
+        <p>릴리는 변수가 아니었다. 대설계자가 가장 아끼는 도구였다.</p>
+        <p>어머니가 천천히 두 손을 마주 쳤다. 텅 빈 홀 안에 박수 소리가 총성처럼 울려 퍼졌다.</p>
+        <p>“자.” 대설계자가 미소 지었다. “이제 최종 시험을 시작해 볼까.”</p>
+        </div>
+        <div class="navigation-area">
+            <a href="#chapter23" class="prev-btn" onclick="goTo('chapter23'); return false;">이전 화</a>
+            <a href="#back_cover" class="next-btn final-next-btn" onclick="goTo('back_cover'); return false;">제1부 완결</a>
+        </div>
+    </div>
+</section>
+
+<section id="page-back_cover" class="page-view backcover-view" data-theme="backcover">
+    <div class="back-cover-container">
+        <div class="back-image"></div>
+        <div class="back-content">
+            <div class="status-header">제1부 완결</div>
+            <h2 class="teaser-title">용광로는 무너졌다.<br>전쟁이 시작된다.</h2>
+            <p class="teaser-text">대설계자는 자신이 완벽한 무기를 빚어냈다고 믿었다. 그의 인간성을 뜯어내고, 어둠 속에 가둔 뒤, 그가 가장 신뢰한 소녀의 손에 열쇠를 쥐여 주었다.<br><br>하지만 그녀는 결정적인 변수 하나를 간과했다. <span class="highlight">무기에게는 충성심이 없다. 오직 표적만 있을 뿐이다.</span><br><br>제2부에서 브루스는 더 이상 체스판 위에서 놀지 않는다. 판 자체를 산산조각 내 버린다. 그리고 릴리는? 어둠 속 괴물을 배신했을 때 어떤 대가가 따르는지, 이제 뼈저리게 깨닫게 될 것이다.</p>
+            <div class="author-signoff">읽어 주셔서 감사합니다.<br>— Shivam</div>
+        </div>
+    </div>
+
+    <div class="interactive-zone">
+        <div class="vote-section">
+            <h3 class="vote-title">제2부를 보고 싶으신가요?</h3>
+            <p class="vote-subtitle">크레센트 평의회가 지켜보고 있습니다. 다음 단계를 승인해 주세요.</p>
+            <button id="vote-btn" class="vote-btn" onclick="registerVote()">제2부 제작 승인하기</button>
+            <span id="vote-count" class="vote-count">1,842명의 승인 완료</span>
+        </div>
+
+        <h3 class="comments-header">독자 통신 기록</h3>
+        <div class="comment-form">
+            <input type="text" id="reader-name" class="comment-input" placeholder="코드네임을 입력하세요..." autocomplete="off">
+            <textarea id="reader-msg" class="comment-textarea" placeholder="메시지를 남겨 주세요..."></textarea>
+            <button class="submit-comment" onclick="submitComment()">통신 전송</button>
+        </div>
+
+        <div id="comment-feed" class="comment-feed">
+            <div class="comment">
+                <div class="comment-author">Nightshade_99 <span class="comment-date">2시간 전</span></div>
+                <p class="comment-text">와 마지막 반전 진짜 멘탈 나갔다… 릴리가 처음부터 브루스를 갖고 논 거였다니 믿기지가 않아. 시밤님 제발 2부 당장 내주세요 현기증 난단 말이에요!!!</p>
+            </div>
+            <div class="comment">
+                <div class="comment-author">RogueVariable <span class="comment-date">5시간 전</span></div>
+                <p class="comment-text">열차 씬 텐션도 미쳤는데 그 마지막 반전은 진짜 역대급이네. 브루스가 시타델 전체를 불바다로 만들어 버릴 것 같다.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="backcover-footer-nav">
+        <a href="#chapter24" class="prev-btn" onclick="goTo('chapter24'); return false;">이전 화</a>
+        <a href="#cover" class="prev-btn" onclick="goTo('cover'); return false;">처음으로</a>
+    </div>
+</section>
+
+    </main>
+
+    <script>
+        const VALID_PAGES = ["cover", "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6", "chapter7", "chapter8", "chapter9", "chapter10", "interlude", "chapter11", "chapter12", "chapter13", "chapter14", "chapter15", "chapter16", "chapter17", "chapter18", "chapter19", "chapter20", "cipher_zero", "chapter21", "chapter22", "chapter23", "chapter24", "back_cover"];
+        const PAGE_LABELS = {"cover": "표지 — 자정의 서약", "chapter1": "제1장. 서막", "chapter2": "제2장. 학우들", "chapter3": "제3장. 출입 금지 구역", "chapter4": "제4장. 한밤의 조우", "chapter5": "제5장. 완벽한 소년", "chapter6": "제6장. 설계자의 게임", "chapter7": "제7장. 약한 고리", "chapter8": "제8장. 비밀 장부", "chapter9": "제9장. 조종실", "chapter10": "제10장. 설계자의 혈통", "interlude": "막간: 마지막 기록", "chapter11": "제11장. 트로이의 목마", "chapter12": "제12장. 거미줄", "chapter13": "제13장. 상호 확증 파괴", "chapter14": "제14장. 자정의 서약", "chapter15": "제15장. 강철 덫", "chapter16": "제16장. 첫 피", "chapter17": "제17장. 공포의 설계", "chapter18": "제18장. 황동 와이어", "chapter19": "제19장. 입맞춤의 열역학", "chapter20": "제20장. 침묵의 복도", "cipher_zero": "CIPHER_ZERO // 심리 프로필", "chapter21": "제21장. 최상위 변수", "chapter22": "제22장. 하강", "chapter23": "제23장. 파멸의 엔진", "chapter24": "제24장. 마지막 변수", "back_cover": "제1부 완결 & 2부 투표"};
+
+        function goTo(pageId, pushHash = true) {
+            if (!VALID_PAGES.includes(pageId)) {
+                pageId = 'cover';
+            }
+
+            document.querySelectorAll('.page-view').forEach(sec => {
+                sec.classList.remove('active');
+            });
+
+            const target = document.getElementById('page-' + pageId);
+            if (!target) return;
+            target.classList.add('active');
+
+            const theme = target.getAttribute('data-theme') || 'chapter';
+            document.body.className = 'theme-' + theme;
+
+            document.querySelectorAll('.toc-item').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-target') === pageId);
+            });
+
+            if (pageId !== 'cover') {
+                try {
+                    localStorage.setItem('midnightVowKoLastPage', pageId);
+                } catch (e) {}
+            }
+            updateResumeButton();
+
+            if (pushHash) {
+                if (window.location.hash !== '#' + pageId) {
+                    history.pushState(null, '', '#' + pageId);
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+
+        function updateResumeButton() {
+            const resumeBtn = document.getElementById('resume-btn');
+            if (!resumeBtn) return;
+            try {
+                const saved = localStorage.getItem('midnightVowKoLastPage');
+                if (saved && saved !== 'cover' && VALID_PAGES.includes(saved)) {
+                    resumeBtn.style.display = 'inline-block';
+                    resumeBtn.innerText = '이어서 읽기 (' + (PAGE_LABELS[saved] || saved) + ')';
+                }
+            } catch (e) {}
+        }
+
+        function resumeReading() {
+            try {
+                const saved = localStorage.getItem('midnightVowKoLastPage');
+                if (saved && VALID_PAGES.includes(saved)) {
+                    goTo(saved);
+                    return;
+                }
+            } catch (e) {}
+            goTo('chapter1');
+        }
+
+        function toggleToc(open) {
+            const drawer = document.getElementById('toc-drawer');
+            const overlay = document.getElementById('toc-overlay');
+            if (open) {
+                drawer.classList.add('open');
+                overlay.classList.add('open');
+                const activeItem = drawer.querySelector('.toc-item.active');
+                if (activeItem) activeItem.scrollIntoView({ block: 'center' });
+            } else {
+                drawer.classList.remove('open');
+                overlay.classList.remove('open');
+            }
+        }
+
+        // --- VOTE LOGIC ---
+        const baseVotes = 1842;
+        const voteBtn = document.getElementById('vote-btn');
+        const voteCountText = document.getElementById('vote-count');
+
+        function syncVoteUI() {
+            try {
+                if (localStorage.getItem('votedForBook2Ko') === 'true') {
+                    voteBtn.classList.add('voted');
+                    voteBtn.innerText = '승인 완료';
+                    voteCountText.innerText = (baseVotes + 1).toLocaleString() + '명의 승인 완료';
+                }
+            } catch (e) {}
+        }
+
+        function registerVote() {
+            try {
+                if (localStorage.getItem('votedForBook2Ko') !== 'true') {
+                    localStorage.setItem('votedForBook2Ko', 'true');
+                    syncVoteUI();
+                }
+            } catch (e) {
+                voteBtn.classList.add('voted');
+                voteBtn.innerText = '승인 완료';
+                voteCountText.innerText = (baseVotes + 1).toLocaleString() + '명의 승인 완료';
+            }
+        }
+
+        // --- COMMENT LOGIC ---
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function loadSavedComments() {
+            try {
+                const savedComments = JSON.parse(localStorage.getItem('userCommentsKo')) || [];
+                const feed = document.getElementById('comment-feed');
+                savedComments.forEach(comment => {
+                    const commentHTML = `
+                        <div class="comment new-comment">
+                            <div class="comment-author">${escapeHtml(comment.name)} <span class="comment-date">방금 전</span></div>
+                            <p class="comment-text">${escapeHtml(comment.text)}</p>
+                        </div>
+                    `;
+                    feed.insertAdjacentHTML('afterbegin', commentHTML);
+                });
+            } catch (e) {}
+        }
+
+        function submitComment() {
+            const nameInput = document.getElementById('reader-name');
+            const msgInput = document.getElementById('reader-msg');
+            const name = nameInput.value.trim();
+            const text = msgInput.value.trim();
+
+            if (name === '' || text === '') {
+                alert('빈 메시지는 전송할 수 없습니다. 코드네임과 내용을 입력해 주세요.');
+                return;
+            }
+
+            const feed = document.getElementById('comment-feed');
+            const newComment = `
+                <div class="comment new-comment">
+                    <div class="comment-author">${escapeHtml(name)} <span class="comment-date">방금 전</span></div>
+                    <p class="comment-text">${escapeHtml(text)}</p>
+                </div>
+            `;
+            feed.insertAdjacentHTML('afterbegin', newComment);
+
+            try {
+                const savedComments = JSON.parse(localStorage.getItem('userCommentsKo')) || [];
+                savedComments.push({ name: name, text: text });
+                localStorage.setItem('userCommentsKo', JSON.stringify(savedComments));
+            } catch (e) {}
+
+            nameInput.value = '';
+            msgInput.value = '';
+        }
+
+        // --- INIT & HASH ROUTING ---
+        window.addEventListener('hashchange', () => {
+            const hashPage = window.location.hash.replace('#', '');
+            goTo(hashPage || 'cover', false);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            syncVoteUI();
+            loadSavedComments();
+            const initialHash = window.location.hash.replace('#', '');
+            goTo(initialHash || 'cover', false);
+        });
+    </script>
+</body>
+</html>
